@@ -106,16 +106,16 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
   <img class="hero-logo" src="images/vcd-tool-logo.svg" alt="VCD Tool logo">
   <h1>Vehicle CAN Diagnostic Tool</h1>
   <p>An open-source ESP32 dashboard that reads live battery, motor, BMS and charger telemetry from Ather electric scooters over CAN — no cloud, no phone pairing, just a Wi-Fi hotspot and a browser.</p>
-  <p style="color:var(--muted);font-size:.92em;max-width:600px;margin:10px auto 0">Our vision: make vehicle diagnostics open, understandable and repairable by the people who own the vehicle — not locked behind proprietary tools.</p>
+  <p style="color:var(--muted);font-size:.92em;max-width:600px;margin:10px auto 0">Our vision: make vehicle diagnostics open, understandable by the people who own the vehicle — not locked behind proprietary tools.</p>
   <div class="badges">
-    <span class="badge">ESP32-C3 / S3</span>
+    <span class="badge">ESP32-C3 / WROOM </span>
     <span class="badge">Arduino framework</span>
     <span class="badge">CAN 500 kbit/s</span>
     <span class="badge">Apache-2.0</span>
   </div>
   <div class="cta">
     <a class="btn primary" href="#flash">⚡ Flash it yourself — free</a>
-    <a class="btn ghost" href="#order">Order a pre-built unit</a>
+    <a class="btn ghost" href="#order" style="opacity:.75;font-size:.9em">Or get a pre-built unit</a>
     <a class="btn ghost" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool" target="_blank">View on GitHub</a>
   </div>
 </div>
@@ -142,8 +142,8 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       <div class="carousel-dots" id="carouselDots"></div>
     </div>
     <div class="card">
-      <p style="margin:0 0 10px">The same VCD Tool dashboard, wrapped as a native Android app. Connect to the <code>VCD-Tool</code> Wi-Fi hotspot and open the app instead of a browser — same telemetry, same screens, just app-native.</p>
-      <a class="btn primary" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/releases/download/3.0/VCD-Tool-3.5.0-code7.apk">⬇️ Download APK (v3.5.0)</a>
+      <p style="margin:0 0 10px">The same VCD Tool dashboard, wrapped as a native Android app. Connect to the <code>VCD-Tool</code> Wi-Fi hotspot ( passward <code>123456789</code> ) and open the app instead of a browser — same telemetry, same screens, just app-native.</p>
+      <a class="btn primary" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/releases/download/3.0/VCD-Tool-3.5.0-code7.apk">⬇️ Download APK </a>
       <p style="color:var(--muted);font-size:.85em;margin-top:10px">Not on Play Store — install from this direct link. You may need to allow “install from unknown sources” in Android settings.</p>
     </div>
   </div>
@@ -175,14 +175,14 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     <p>You'll need an ESP32-C3 or WROOM-32 board and a CAN transceiver (SN65HVD230).</p>
     <ol class="step-list">
       <li><span><strong>Get the parts.</strong> Read the <a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup guide</a> for the parts list and wiring diagram.</span></li>
-      <li><span><strong>Wire it up.</strong> Connect the CAN transceiver (SN65HVD230) to the ESP32 and to the vehicle's CAN bus.</span></li>
+      <li><span><strong>Wire it up.</strong> Connect the CAN transceiver (SN65HVD230) to the ESP32 and to the vehicle's CAN bus. Detailed steps <a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup guide</a> </span></li>
       <li><span><strong>Flash the firmware.</strong> Use the browser flasher above — no Arduino IDE needed.</span></li>
-      <li><span><strong>Power on &amp; connect.</strong> Join the <code>VCD-Tool</code> Wi-Fi hotspot and open the dashboard.</span></li>
+      <li><span><strong>Power on &amp; connect.</strong> Join the <code>VCD-Tool</code> Wi-Fi hotspot ( passward <code>123456789</code> ) and open the dashboard. ( Localy <code>http://192.168.4.1</code> )</span></li>
     </ol>
     <div class="card">
-      <strong>Not able to build it yourself?</strong>
-      <p style="color:var(--muted);margin:6px 0 10px">No problem — skip the soldering and get a ready-to-use unit shipped to you.</p>
-      <a class="btn primary" href="#order">Order a pre-built unit →</a>
+      <strong>Prefer not to build it?</strong>
+      <p style="color:var(--muted);margin:6px 0 10px;font-size:.92em">A pre-built unit is available if you'd rather skip the soldering.</p>
+      <a class="btn ghost" href="#order">See pre-built option →</a>
     </div>
   </div>
 </section>
@@ -201,11 +201,11 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
 
 <section id="order">
   <div class="wrap">
-    <span class="tag">Alternative: no soldering</span>
-    <h2>Order a pre-built unit</h2>
-    <p>Prefer a ready-to-use device? I can build and ship one to you.</p>
+    <span class="tag" style="opacity:.7">Also available</span>
+    <h2 style="font-size:1.15em">Prefer a pre-built unit?</h2>
+    <p style="color:var(--muted);font-size:.92em">For those who'd rather not build it themselves — a ready-to-use unit, shipped to you.</p>
     <div class="card">
-      <div class="price">₹750 <span>+ shipping, calculated by your pincode</span></div>
+      <div class="price" style="font-size:1.2em">₹750 <span>+ shipping, calculated by your pincode</span></div>
       <form id="orderForm">
         <div class="full">
           <label>Full name</label>
@@ -255,7 +255,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     <ul class="steps">
       <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup</a> — parts list, wiring, flashing</li>
       <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/VALUES_REFERENCE.md" target="_blank">Values Reference</a> — every dashboard label explained</li>
-      <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/ALGORITHMS.md" target="_blank">Algorithms</a> — how raw CAN data is decoded</li>
+      
     </ul>
   </div>
 </section>
@@ -368,8 +368,8 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     const address = document.getElementById('oAddress').value;
     const pincode = document.getElementById('oPincode').value;
     const qty = document.getElementById('oQty').value;
-    const msg = `Hi! I'd like to order a pre-built VCD Tool.%0A%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}, ${city}, ${district}, ${state}%0APincode: ${pincode}%0AQuantity: ${qty}%0APrice: Rs.750 each + shipping (by pincode)`;
-    window.open(`https://wa.me/917978034829?text=${encodeURIComponent(msg).replace(/%2520/g,'%20')}`, '_blank');
+    const msg = `*New Order – VCD Tool*\n\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Price:* ₹750 each + shipping (by pincode)`;
+    window.open(`https://wa.me/919776220297?text=${encodeURIComponent(msg)}`, '_blank');
   });
 </script>
 </body>
