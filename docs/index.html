@@ -338,7 +338,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
         fileArray.push({ data: toBinStr(buf), address: f.address });
       }
       statusEl.textContent = 'Status: loading flasher…';
-      const { ESPLoader, Transport } = await import('https://cdn.jsdelivr.net/npm/esptool-js@0.4.5/+esm');
+      const { ESPLoader, Transport } = await import('https://cdn.jsdelivr.net/npm/esptool-js@0.6.1/+esm');
       const transport = new Transport(port);
       const loader = new ESPLoader({ transport, baudrate: 115200 });
       statusEl.textContent = 'Status: connecting…';
