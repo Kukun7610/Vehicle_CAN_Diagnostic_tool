@@ -327,6 +327,8 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       return;
     }
     try {
+      statusEl.textContent = 'Status: select your ESP32 in the browser dialog…';
+      const port = await navigator.serial.requestPort();
       const board = BOARDS[boardSelect.value];
       const fileArray = [];
       for (const f of board.files) {
@@ -338,7 +340,6 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       }
       statusEl.textContent = 'Status: loading flasher…';
       const { ESPLoader, Transport } = await import('https://cdn.jsdelivr.net/npm/esptool-js@0.4.5/+esm');
-      const port = await navigator.serial.requestPort();
       const transport = new Transport(port);
       const loader = new ESPLoader({ transport, baudrate: 115200 });
       statusEl.textContent = 'Status: connecting…';
