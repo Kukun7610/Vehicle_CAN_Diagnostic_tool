@@ -255,7 +255,6 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     <ul class="steps">
       <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup</a> — parts list, wiring, flashing</li>
       <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/VALUES_REFERENCE.md" target="_blank">Values Reference</a> — every dashboard label explained</li>
-      
     </ul>
   </div>
 </section>
@@ -348,6 +347,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       await loader.writeFlash({
         fileArray,
         flashSize: 'keep',
+        compress: true,
         reportProgress: (_, written, total) => {
           statusEl.textContent = `Status: flashing ${Math.round((written/total)*100)}%`;
         }
