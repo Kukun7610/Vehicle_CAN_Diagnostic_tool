@@ -90,7 +90,7 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 
 <div class="hero wrap">
   <h1>Check your order status</h1>
-  <p style="color:var(--muted)">Enter the Order ID you received after placing your order.</p>
+  <p style="color:var(--muted)">Enter your Order ID, or open the personal tracking link shared with you.</p>
 </div>
 
 <div class="wrap">
@@ -167,8 +167,11 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
   // Pre-fill from ?id= in the URL, e.g. /status/?id=VCD-7K2M9X
   const params = new URLSearchParams(location.search);
   if (params.get('id')) {
-    trackIdInput.value = params.get('id').toUpperCase();
-    check();
+    const urlOrderId = params.get('id').trim().toUpperCase();
+    trackIdInput.value = urlOrderId;
+    // A direct link such as /status/?id=VCD-ABC123 starts lookup automatically.
+    if (/^VCD-[A-Z2-9]{6}$/.test(urlOrderId)) check(false);
+    else msgEl.textContent = 'This tracking link does not contain a valid Order ID. Please check the link or enter your Order ID manually.';
   }
 
   trackBtn.addEventListener('click', () => check(false));
