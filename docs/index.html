@@ -392,15 +392,48 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
   const ORDER_LOG_API_URL = 'https://script.google.com/macros/s/AKfycbw-g4MeYuHxiILzhoArjq5kjNa4kAHHgGju6f5HBWp5GHbItm6UQ4nG3qzWj6Qs4PjLiQ/exec';
 
   function logOrderToSheet(orderId, name) {
-    if (ORDER_LOG_API_URL.includes('PASTE_YOUR')) return; // not configured yet — WhatsApp message is still sent regardless
-    // Fire-and-forget: the WhatsApp message is the guaranteed record either way,
-    // so a failure here (network, Apps Script hiccup, etc.) never blocks the order.
-    fetch(ORDER_LOG_API_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ orderId, name })
-    }).catch(() => {});
+    const box = document.getElementById('orderIdBox');
+    let note = document.getElementById('sheetLogStatus');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'sheetLogStatus';
+      note.style.cssText = 'font-size:.85em;margin-top:7px;color:var(--muted)';
+      box.appendChild(note);
+    }
+    note.textContent = 'Saving your order to the tracking system…';
+    const callback = 'vcdOrderCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let finished = false;
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      script.remove();
+      try { delete window[callback]; } catch (_) { window[callback] = undefined; }
+    };
+    const timer = setTimeout(() => {
+      cleanup();
+      note.textContent = 'Order message opened in WhatsApp, but sheet confirmation timed out. Please contact us with Order ID ' + orderId + '.';
+      note.style.color = '#b45309';
+    }, 12000);
+    window[callback] = (data) => {
+      cleanup();
+      if (data && data.ok) {
+        note.textContent = '✓ Order saved in the tracking system.';
+        note.style.color = '#16803c';
+      } else {
+        note.textContent = 'Could not save this order automatically: ' + ((data && data.error) || 'Unknown error') + '. Please contact us with your Order ID.';
+        note.style.color = '#b45309';
+      }
+    };
+    const query = new URLSearchParams({ action: 'log', orderId, name, callback });
+    script.onerror = () => {
+      cleanup();
+      note.textContent = 'Could not connect to the tracking system. Please contact us with your Order ID ' + orderId + '.';
+      note.style.color = '#b45309';
+    };
+    script.src = ORDER_LOG_API_URL + '?' + query.toString();
+    document.head.appendChild(script);
   }
 </script>
 </body>
