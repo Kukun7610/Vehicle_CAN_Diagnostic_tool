@@ -420,12 +420,19 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     }, 12000);
     window[callback] = (data) => {
       cleanup();
-      if (data && data.ok && data.duplicateDetails) {
-        note.textContent = 'An identical order is already awaiting confirmation (' + (data.existingOrderId || 'see existing Order ID') + '). If you intended another order, please contact us.';
+      if (data && data.ok && data.duplicate) {
+        if (data.duplicateDetails) {
+          note.textContent = 'Duplicate order detected. An identical order is already awaiting confirmation. Existing Order ID: ' + (data.existingOrderId || 'not available') + '.';
+        } else {
+          note.textContent = 'This Order ID has already been recorded. No second row was created.';
+        }
         note.style.color = '#b45309';
-      } else if (data && data.ok) {
-        note.textContent = '✓ Order saved in the tracking system.';
+      } else if (data && data.ok && Array.isArray(data.savedFields)) {
+        note.textContent = '✓ Order saved with all customer details (' + data.savedFields.join(', ') + ').';
         note.style.color = '#16803c';
+      } else if (data && data.ok) {
+        note.textContent = 'Order response received, but the server did not confirm all customer fields. Please contact us with Order ID ' + orderId + '.';
+        note.style.color = '#b45309';
       } else {
         note.textContent = 'Could not save this order automatically: ' + ((data && data.error) || 'Unknown error') + '. Please contact us with your Order ID.';
         note.style.color = '#b45309';
