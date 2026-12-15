@@ -143,27 +143,58 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
   document.getElementById('trackBtn').addEventListener('click', check);
   trackIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
 
-  async function check() {
+  async function check(silent = false) {
     const id = trackIdInput.value.trim().toUpperCase();
-    resultEl.style.display = 'none';
-    if (!id) { msgEl.textContent = 'Enter your Order ID first.'; return; }
+    if (!silent) resultEl.style.display = 'none';
+    if (!id) { if (!silent) msgEl.textContent = 'Enter your Order ID first.'; return; }
     if (TRACK_API_URL.includes('PASTE_YOUR')) {
       msgEl.textContent = 'Tracking isn\u2019t set up yet — the site owner needs to add the Apps Script URL.';
       return;
     }
-    msgEl.textContent = 'Checking…';
+    if (!silent) msgEl.textContent = 'Checking…';
     try {
-      const resp = await fetch(`${TRACK_API_URL}?id=${encodeURIComponent(id)}`);
-      const data = await resp.json();
+      const data = await fetchTrackingRecord(id);
       if (!data.found) {
-        msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
+        if (!silent) msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
+        if (!silent) resultEl.style.display = 'none';
         return;
       }
       msgEl.textContent = '';
       render(data);
+      startAutoRefresh();
     } catch (err) {
-      msgEl.textContent = 'Could not reach the tracking service right now. Try again shortly.';
+      if (!silent) msgEl.textContent = 'Could not reach the tracking service right now. Try again shortly.';
     }
+  }
+
+  function fetchTrackingRecord(id) {
+    return new Promise((resolve, reject) => {
+      const callback = 'vcdTrackCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      const script = document.createElement('script');
+      let finished = false;
+      const cleanup = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        script.remove();
+        try { delete window[callback]; } catch (_) { window[callback] = undefined; }
+      };
+      const timer = setTimeout(() => { cleanup(); reject(new Error('Tracking request timed out')); }, 12000);
+      window[callback] = (data) => { cleanup(); resolve(data); };
+      script.onerror = () => { cleanup(); reject(new Error('Tracking request failed')); };
+      const query = new URLSearchParams({ id, callback, _: Date.now().toString() });
+      script.src = TRACK_API_URL + '?' + query.toString();
+      document.head.appendChild(script);
+    });
+  }
+
+  // Refresh an already-open tracking page every 20 seconds after a valid lookup.
+  let autoRefreshTimer = null;
+  function startAutoRefresh() {
+    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+    autoRefreshTimer = setInterval(() => {
+      if (trackIdInput.value.trim()) check(true);
+    }, 20000);
   }
 
   function render(data) {
