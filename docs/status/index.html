@@ -43,6 +43,18 @@ input:focus{outline:none;border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent)}
 .btn.ghost{background:transparent;border-color:var(--border);color:var(--text)}
 #msg{margin-top:14px;font-size:.92em;color:var(--muted)}
+.loading-panel{display:none;margin-top:20px;padding:24px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:center}
+.loading-panel.active{display:block;animation:loaderIn .25s ease-out}
+.loader-ring{width:58px;height:58px;margin:0 auto 14px;border:5px solid var(--border);border-top-color:var(--accent);border-right-color:var(--accent2);border-radius:50%;animation:spin .85s linear infinite}
+.loading-title{font-weight:750;font-size:1.02em;margin:0 0 4px}
+.loading-subtitle{color:var(--muted);font-size:.88em;margin:0 0 16px}
+.loading-track{height:8px;overflow:hidden;background:var(--border);border-radius:99px;max-width:340px;margin:0 auto 10px}
+.loading-progress{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .1s linear}
+.loading-count{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:750;font-size:.9em}
+.btn:disabled{opacity:.65;cursor:wait;transform:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes loaderIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.loader-ring{animation:none;border-top-color:var(--accent)}.loading-progress{transition:none}}
 #result{display:none;margin-top:22px}
 .oid{font-size:.8em;color:var(--muted);letter-spacing:.03em}
 .oid strong{color:var(--text);font-size:1.15em;letter-spacing:.04em}
@@ -87,7 +99,15 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       <input id="trackId" placeholder="e.g. VCD-7K2M9X" autocomplete="off">
       <button class="btn primary" id="trackBtn" type="button">Check status</button>
     </div>
-    <div id="msg"></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+
+    <div class="loading-panel" id="loadingPanel" role="status" aria-live="polite" aria-atomic="true">
+      <div class="loader-ring" aria-hidden="true"></div>
+      <p class="loading-title">Finding your order details…</p>
+      <p class="loading-subtitle">Please wait while we securely retrieve the latest information.</p>
+      <div class="loading-track" aria-hidden="true"><div class="loading-progress" id="loadingProgress"></div></div>
+      <div class="loading-count" id="loadingCount">10 seconds remaining</div>
+    </div>
 
     <div id="result">
       <div class="oid">Order <strong id="rOrderId"></strong></div>
@@ -138,6 +158,11 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
   const trackIdInput = document.getElementById('trackId');
   const msgEl = document.getElementById('msg');
   const resultEl = document.getElementById('result');
+  const trackBtn = document.getElementById('trackBtn');
+  const loadingPanel = document.getElementById('loadingPanel');
+  const loadingProgress = document.getElementById('loadingProgress');
+  const loadingCount = document.getElementById('loadingCount');
+  const MIN_LOADING_MS = 10000;
 
   // Pre-fill from ?id= in the URL, e.g. /status/?id=VCD-7K2M9X
   const params = new URLSearchParams(location.search);
@@ -146,32 +171,76 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
     check();
   }
 
-  document.getElementById('trackBtn').addEventListener('click', check);
+  trackBtn.addEventListener('click', () => check(false));
   trackIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
 
   async function check(silent = false) {
     const id = trackIdInput.value.trim().toUpperCase();
-    if (!silent) resultEl.style.display = 'none';
-    if (!id) { if (!silent) msgEl.textContent = 'Enter your Order ID first.'; return; }
+    if (!silent && !id) { msgEl.textContent = 'Enter your Order ID first.'; return; }
+    if (!id) return;
     if (TRACK_API_URL.includes('PASTE_YOUR')) {
       msgEl.textContent = 'Tracking isn\u2019t set up yet — the site owner needs to add the Apps Script URL.';
       return;
     }
-    if (!silent) msgEl.textContent = 'Checking…';
+
+    if (!silent) {
+      resultEl.style.display = 'none';
+      msgEl.textContent = '';
+      trackBtn.disabled = true;
+      trackBtn.textContent = 'Loading…';
+      loadingPanel.classList.add('active');
+      loadingProgress.style.width = '0%';
+      loadingCount.textContent = '10 seconds remaining';
+    }
+
+    // Start the real request immediately, but keep the requested 10-second
+    // loading experience visible before revealing the result.
+    const request = fetchTrackingRecord(id).then(
+      data => ({ data }),
+      error => ({ error })
+    );
     try {
-      const data = await fetchTrackingRecord(id);
+      if (!silent) await runLoadingAnimation(MIN_LOADING_MS);
+      const outcome = await request;
+      if (outcome.error) throw outcome.error;
+      const data = outcome.data;
       if (!data || data.ok === false) throw new Error(data && data.error || 'Tracking service error');
       if (!data.found) {
-        if (!silent) msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
-        if (!silent) resultEl.style.display = 'none';
+        if (!silent) {
+          resultEl.style.display = 'none';
+          msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
+        }
         return;
       }
+      if (trackIdInput.value.trim().toUpperCase() !== id) return;
       msgEl.textContent = '';
       render(data);
       startAutoRefresh();
     } catch (err) {
       if (!silent) msgEl.textContent = 'Could not reach the tracking service right now. ' + (err && err.message ? err.message : 'Try again shortly.');
+    } finally {
+      if (!silent) {
+        loadingPanel.classList.remove('active');
+        trackBtn.disabled = false;
+        trackBtn.textContent = 'Check status';
+      }
     }
+  }
+
+  function runLoadingAnimation(durationMs) {
+    return new Promise(resolve => {
+      const started = performance.now();
+      function tick(now) {
+        const elapsed = Math.min(now - started, durationMs);
+        const progress = elapsed / durationMs;
+        loadingProgress.style.width = (progress * 100).toFixed(1) + '%';
+        const remaining = Math.ceil((durationMs - elapsed) / 1000);
+        loadingCount.textContent = remaining > 0 ? `${remaining} second${remaining === 1 ? '' : 's'} remaining` : 'Finishing up…';
+        if (elapsed < durationMs) requestAnimationFrame(tick);
+        else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
   }
 
   function fetchTrackingRecord(id) {
