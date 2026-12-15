@@ -98,6 +98,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       <a href="#diy">DIY</a>
       <a href="#order">Order</a>
       <a href="#docs">Docs</a>
+      <a href="/status/" class="btn ghost" style="padding:6px 12px;font-size:.85em">Check Status</a>
     </nav>
   </div>
 </header>
@@ -245,6 +246,10 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
         <button class="btn primary" type="submit">Send order via WhatsApp</button>
       </form>
       <p style="color:var(--muted);font-size:.85em;margin-top:8px">This opens WhatsApp with your order details pre-filled. Payment and final shipping cost are confirmed directly with me over chat.</p>
+      <div id="orderIdBox" style="display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--border)">
+        <div style="font-size:.85em;color:var(--muted)">Your Order ID — save this to check your order status anytime</div>
+        <div id="orderIdText" style="font-size:1.2em;font-weight:800;color:var(--accent);letter-spacing:.03em"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -368,9 +373,35 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     const address = document.getElementById('oAddress').value;
     const pincode = document.getElementById('oPincode').value;
     const qty = document.getElementById('oQty').value;
-    const msg = `*New Order – VCD Tool*\n\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Price:* ₹750 each + shipping (by pincode)`;
+    const orderId = genOrderId();
+    const msg = `*New Order – VCD Tool*\n\n*Order ID:* ${orderId}\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Price:* ₹750 each + shipping (by pincode)`;
     window.open(`https://wa.me/919776220297?text=${encodeURIComponent(msg)}`, '_blank');
+    document.getElementById('orderIdBox').style.display = 'block';
+    document.getElementById('orderIdText').textContent = orderId;
+    logOrderToSheet(orderId, name);
   });
+
+  function genOrderId() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I to avoid confusion
+    let s = '';
+    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return 'VCD-' + s;
+  }
+
+  // Same Apps Script Web App URL used by the status page's TRACK_API_URL.
+  const ORDER_LOG_API_URL = 'https://script.google.com/macros/s/AKfycbw-g4MeYuHxiILzhoArjq5kjNa4kAHHgGju6f5HBWp5GHbItm6UQ4nG3qzWj6Qs4PjLiQ/exec';
+
+  function logOrderToSheet(orderId, name) {
+    if (ORDER_LOG_API_URL.includes('PASTE_YOUR')) return; // not configured yet — WhatsApp message is still sent regardless
+    // Fire-and-forget: the WhatsApp message is the guaranteed record either way,
+    // so a failure here (network, Apps Script hiccup, etc.) never blocks the order.
+    fetch(ORDER_LOG_API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ orderId, name })
+    }).catch(() => {});
+  }
 </script>
 </body>
 </html>
