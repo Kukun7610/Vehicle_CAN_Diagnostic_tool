@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Check Order Status — VCD Tool</title>
+<meta name="claude:search" content="Order status lookup page for VCD Tool. Visitors enter their Order ID to see live shipment status (Received, Packed, Shipped, Delivered), plus carrier name, tracking number and a link to the courier's own tracking page once shipped.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f7f8f6; --surface:#fff; --text:#15201c; --muted:#5b6b64; --border:#e1e6e2;
+  --accent:#1f7a4d; --accent2:#0e8f6f; --chip:#eef4f0; --code:#0f1613; --code-text:#d9f2e6;
+  color-scheme: light dark;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1512; --surface:#161d19; --text:#e8efe9; --muted:#9db3a8; --border:#263129;
+    --accent:#36c488; --accent2:#2aa876; --chip:#1c2520; --code:#0a0f0c; --code-text:#bdf0d6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --surface:#161d19; --text:#e8efe9; --muted:#9db3a8; --border:#263129;
+  --accent:#36c488; --accent2:#2aa876; --chip:#1c2520; --code:#0a0f0c; --code-text:#bdf0d6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+header.top{padding:16px 0;border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:860px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.05em;letter-spacing:-.01em;text-decoration:none;color:var(--text)}
+.brand img{width:36px;height:36px;display:block}
+.back{font-size:.85em;color:var(--muted);text-decoration:none}
+.hero{padding:40px 0 10px;text-align:center}
+.hero h1{font-size:clamp(1.4em,5vw,1.8em);margin:.2em 0;font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.lookup-row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:160px;padding:11px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:1em;text-transform:uppercase;transition:border-color .15s}
+input:focus{outline:none;border-color:var(--accent)}
+.btn{display:inline-block;padding:11px 20px;border-radius:9px;text-decoration:none;font-weight:600;font-size:.95em;border:1px solid transparent;cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px);opacity:.92}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.ghost{background:transparent;border-color:var(--border);color:var(--text)}
+#msg{margin-top:14px;font-size:.92em;color:var(--muted)}
+#result{display:none;margin-top:22px}
+.oid{font-size:.8em;color:var(--muted);letter-spacing:.03em}
+.oid strong{color:var(--text);font-size:1.15em;letter-spacing:.04em}
+.timeline{list-style:none;padding:0;margin:22px 0 0}
+.timeline li{position:relative;padding-left:42px;padding-bottom:24px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::after{content:'';position:absolute;left:13px;top:28px;bottom:-4px;width:2px;background:var(--border)}
+.timeline li:last-child::after{display:none}
+.timeline .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.78em;color:var(--muted);transition:all .2s;z-index:1}
+.timeline li.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.timeline li.done::after{background:var(--accent)}
+.timeline li.current .dot{box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent)}
+.timeline .step-title{display:block;font-weight:700;font-size:.92em;color:var(--muted)}
+.timeline li.done .step-title,.timeline li.current .step-title{color:var(--text)}
+.timeline .step-desc{font-size:.8em;color:var(--muted);margin-top:2px}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.92em}
+.detail-row:last-child{border-bottom:none}
+.detail-row .label{color:var(--muted)}
+.detail-row .value{font-weight:600;text-align:right}
+code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius:5px;font-size:.85em}
+.cancelled-banner{display:none;margin-top:20px;padding:16px;border-radius:10px;background:color-mix(in srgb, #c0392b 12%, var(--surface));border:1px solid color-mix(in srgb, #c0392b 35%, var(--border));color:#c0392b;font-weight:600;text-align:center}
+footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/images/vcd-tool-logo.svg" alt="VCD Tool logo"> VCD Tool</a>
+    <a class="back" href="/">← Back to site</a>
+  </div>
+</header>
+
+<div class="hero wrap">
+  <h1>Check your order status</h1>
+  <p style="color:var(--muted)">Enter the Order ID you received after placing your order.</p>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="lookup-row">
+      <input id="trackId" placeholder="e.g. VCD-7K2M9X" autocomplete="off">
+      <button class="btn primary" id="trackBtn" type="button">Check status</button>
+    </div>
+    <div id="msg"></div>
+
+    <div id="result">
+      <div class="oid">Order <strong id="rOrderId"></strong></div>
+
+      <ul class="timeline" id="timeline">
+        <li><div class="dot">1</div><span class="step-title">Order Received</span><div class="step-desc">Your order details have been confirmed.</div></li>
+        <li><div class="dot">2</div><span class="step-title">Sourcing Components</span><div class="step-desc">Procuring the ESP32 board, CAN transceiver and enclosure materials.</div></li>
+        <li><div class="dot">3</div><span class="step-title">Enclosure Printing</span><div class="step-desc">3D printing and finishing the unit's enclosure.</div></li>
+        <li><div class="dot">4</div><span class="step-title">Assembling</span><div class="step-desc">Wiring and assembling the hardware.</div></li>
+        <li><div class="dot">5</div><span class="step-title">Firmware Flashing</span><div class="step-desc">Installing and verifying the latest firmware.</div></li>
+        <li><div class="dot">6</div><span class="step-title">Quality Testing</span><div class="step-desc">Bench-testing CAN communication and the Wi-Fi dashboard.</div></li>
+        <li><div class="dot">7</div><span class="step-title">Packed</span><div class="step-desc">Unit packed securely for shipment.</div></li>
+        <li><div class="dot">8</div><span class="step-title">Shipped</span><div class="step-desc">Handed to courier — track delivery below.</div></li>
+        <li><div class="dot">9</div><span class="step-title">Delivered</span><div class="step-desc">Unit delivered. Enjoy your VCD Tool!</div></li>
+      </ul>
+
+      <div class="cancelled-banner" id="cancelledBanner">⚠ This order was cancelled by the customer.</div>
+
+      <div style="margin-top:22px">
+        <div class="detail-row"><span class="label">Status</span><span class="value" id="rStatus">—</span></div>
+        <div class="detail-row"><span class="label">Last updated</span><span class="value" id="rUpdated">—</span></div>
+        <div class="detail-row" id="rCarrierRow" style="display:none"><span class="label">Carrier</span><span class="value" id="rCarrier">—</span></div>
+        <div class="detail-row" id="rTrackingRow" style="display:none"><span class="label">Tracking number</span><span class="value"><code id="rTrackingNumber"></code></span></div>
+      </div>
+
+      <div id="rTrackBtnWrap" style="display:none;margin-top:16px">
+        <a class="btn ghost" id="rTrackLink" href="#" target="_blank" rel="noopener" style="width:100%;text-align:center;display:block">Track with <span id="rCarrierName"></span> ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">Questions about your order? <a href="/#order">Contact me</a> for help.</div>
+</footer>
+
+<script>
+  // Paste the URL you get after deploying the Apps Script as a Web App:
+  const TRACK_API_URL = 'https://script.google.com/macros/s/AKfycbw-g4MeYuHxiILzhoArjq5kjNa4kAHHgGju6f5HBWp5GHbItm6UQ4nG3qzWj6Qs4PjLiQ/exec';
+
+  const STEPS = ['Order Received', 'Sourcing Components', 'Enclosure Printing', 'Assembling', 'Firmware Flashing', 'Quality Testing', 'Packed', 'Shipped', 'Delivered'];
+  const trackIdInput = document.getElementById('trackId');
+  const msgEl = document.getElementById('msg');
+  const resultEl = document.getElementById('result');
+
+  // Pre-fill from ?id= in the URL, e.g. /status/?id=VCD-7K2M9X
+  const params = new URLSearchParams(location.search);
+  if (params.get('id')) {
+    trackIdInput.value = params.get('id').toUpperCase();
+    check();
+  }
+
+  document.getElementById('trackBtn').addEventListener('click', check);
+  trackIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+
+  async function check() {
+    const id = trackIdInput.value.trim().toUpperCase();
+    resultEl.style.display = 'none';
+    if (!id) { msgEl.textContent = 'Enter your Order ID first.'; return; }
+    if (TRACK_API_URL.includes('PASTE_YOUR')) {
+      msgEl.textContent = 'Tracking isn\u2019t set up yet — the site owner needs to add the Apps Script URL.';
+      return;
+    }
+    msgEl.textContent = 'Checking…';
+    try {
+      const resp = await fetch(`${TRACK_API_URL}?id=${encodeURIComponent(id)}`);
+      const data = await resp.json();
+      if (!data.found) {
+        msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
+        return;
+      }
+      msgEl.textContent = '';
+      render(data);
+    } catch (err) {
+      msgEl.textContent = 'Could not reach the tracking service right now. Try again shortly.';
+    }
+  }
+
+  function render(data) {
+    document.getElementById('rOrderId').textContent = data.orderId || trackIdInput.value.toUpperCase();
+    document.getElementById('rStatus').textContent = data.status || '—';
+    document.getElementById('rUpdated').textContent = data.lastUpdated || '—';
+
+    const timelineEl = document.getElementById('timeline');
+    const cancelledEl = document.getElementById('cancelledBanner');
+    const isCancelled = data.status === 'Cancelled by User';
+
+    timelineEl.style.display = isCancelled ? 'none' : 'block';
+    cancelledEl.style.display = isCancelled ? 'block' : 'none';
+
+    const currentIdx = STEPS.indexOf(data.status);
+    document.querySelectorAll('#timeline li').forEach((li, i) => {
+      li.classList.remove('done', 'current');
+      if (!isCancelled && currentIdx >= 0 && i <= currentIdx) li.classList.add('done');
+      if (!isCancelled && i === currentIdx) li.classList.add('current');
+    });
+
+    const carrierRow = document.getElementById('rCarrierRow');
+    const trackingRow = document.getElementById('rTrackingRow');
+    const trackBtnWrap = document.getElementById('rTrackBtnWrap');
+
+    if (data.carrier) {
+      carrierRow.style.display = 'flex';
+      document.getElementById('rCarrier').textContent = data.carrier;
+    } else { carrierRow.style.display = 'none'; }
+
+    if (data.trackingNumber) {
+      trackingRow.style.display = 'flex';
+      document.getElementById('rTrackingNumber').textContent = data.trackingNumber;
+    } else { trackingRow.style.display = 'none'; }
+
+    if (data.trackingUrl) {
+      trackBtnWrap.style.display = 'block';
+      document.getElementById('rTrackLink').href = data.trackingUrl;
+      document.getElementById('rCarrierName').textContent = data.carrier || 'courier';
+    } else { trackBtnWrap.style.display = 'none'; }
+
+    resultEl.style.display = 'block';
+  }
+</script>
+</body>
+</html>
