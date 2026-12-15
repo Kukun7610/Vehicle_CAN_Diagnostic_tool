@@ -249,6 +249,9 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       <div id="orderIdBox" style="display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--border)">
         <div style="font-size:.85em;color:var(--muted)">Your Order ID — save this to check your order status anytime</div>
         <div id="orderIdText" style="font-size:1.2em;font-weight:800;color:var(--accent);letter-spacing:.03em"></div>
+        <div style="font-size:.85em;color:var(--muted);margin-top:10px">Your direct tracking link</div>
+        <a id="orderTrackingLink" href="#" style="display:block;overflow-wrap:anywhere;font-size:.9em;font-weight:650;margin-top:3px">Open order tracking ↗</a>
+        <button id="copyTrackingLink" type="button" class="btn ghost" style="margin-top:10px;padding:7px 12px;font-size:.82em">Copy tracking link</button>
       </div>
     </div>
   </div>
@@ -374,10 +377,25 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     const pincode = document.getElementById('oPincode').value;
     const qty = document.getElementById('oQty').value;
     const orderId = genOrderId();
-    const msg = `*New Order – VCD Tool*\n\n*Order ID:* ${orderId}\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Price:* ₹750 each + shipping (by pincode)`;
+    const trackingUrl = new URL('/status/', window.location.origin);
+    trackingUrl.searchParams.set('id', orderId);
+    const trackingLink = trackingUrl.toString();
+    const msg = `*New Order – VCD Tool*\n\n*Order ID:* ${orderId}\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Price:* ₹750 each + shipping (by pincode)\n\n*Track your order:* ${trackingLink}`;
     window.open(`https://wa.me/919776220297?text=${encodeURIComponent(msg)}`, '_blank');
     document.getElementById('orderIdBox').style.display = 'block';
     document.getElementById('orderIdText').textContent = orderId;
+    const trackingAnchor = document.getElementById('orderTrackingLink');
+    trackingAnchor.href = trackingLink;
+    trackingAnchor.textContent = trackingLink;
+    document.getElementById('copyTrackingLink').onclick = async () => {
+      const button = document.getElementById('copyTrackingLink');
+      try {
+        await navigator.clipboard.writeText(trackingLink);
+        button.textContent = 'Copied!';
+      } catch (_) {
+        window.prompt('Copy your tracking link:', trackingLink);
+      }
+    };
     logOrderToSheet(orderId, {
       name, phone, address, city, district, state, pincode, quantity: qty
     });
