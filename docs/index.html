@@ -378,7 +378,9 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     window.open(`https://wa.me/919776220297?text=${encodeURIComponent(msg)}`, '_blank');
     document.getElementById('orderIdBox').style.display = 'block';
     document.getElementById('orderIdText').textContent = orderId;
-    logOrderToSheet(orderId, name);
+    logOrderToSheet(orderId, {
+      name, phone, address, city, district, state, pincode, quantity: qty
+    });
   });
 
   function genOrderId() {
@@ -391,7 +393,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
   // Same Apps Script Web App URL used by the status page's TRACK_API_URL.
   const ORDER_LOG_API_URL = 'https://script.google.com/macros/s/AKfycbw-g4MeYuHxiILzhoArjq5kjNa4kAHHgGju6f5HBWp5GHbItm6UQ4nG3qzWj6Qs4PjLiQ/exec';
 
-  function logOrderToSheet(orderId, name) {
+  function logOrderToSheet(orderId, details) {
     const box = document.getElementById('orderIdBox');
     let note = document.getElementById('sheetLogStatus');
     if (!note) {
@@ -418,7 +420,10 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     }, 12000);
     window[callback] = (data) => {
       cleanup();
-      if (data && data.ok) {
+      if (data && data.ok && data.duplicateDetails) {
+        note.textContent = 'An identical order is already awaiting confirmation (' + (data.existingOrderId || 'see existing Order ID') + '). If you intended another order, please contact us.';
+        note.style.color = '#b45309';
+      } else if (data && data.ok) {
         note.textContent = '✓ Order saved in the tracking system.';
         note.style.color = '#16803c';
       } else {
@@ -426,7 +431,13 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
         note.style.color = '#b45309';
       }
     };
-    const query = new URLSearchParams({ action: 'log', orderId, name, callback });
+    const query = new URLSearchParams({
+      action: 'log', orderId, callback,
+      name: details.name || '', phone: details.phone || '',
+      address: details.address || '', city: details.city || '',
+      district: details.district || '', state: details.state || '',
+      pincode: details.pincode || '', quantity: details.quantity || '1'
+    });
     script.onerror = () => {
       cleanup();
       note.textContent = 'Could not connect to the tracking system. Please contact us with your Order ID ' + orderId + '.';
