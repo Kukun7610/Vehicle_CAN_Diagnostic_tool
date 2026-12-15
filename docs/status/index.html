@@ -91,6 +91,8 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 
     <div id="result">
       <div class="oid">Order <strong id="rOrderId"></strong></div>
+      <div class="detail-row" id="rNameRow"><span class="label">Customer name</span><span class="value" id="rName">—</span></div>
+      <div class="detail-row" id="rQuantityRow"><span class="label">Quantity</span><span class="value" id="rQuantity">—</span></div>
 
       <ul class="timeline" id="timeline">
         <li><div class="dot">1</div><span class="step-title">Order Received</span><div class="step-desc">Your order details have been confirmed.</div></li>
@@ -113,8 +115,12 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
         <div class="detail-row" id="rTrackingRow" style="display:none"><span class="label">Tracking number</span><span class="value"><code id="rTrackingNumber"></code></span></div>
       </div>
 
+      <div class="detail-row" id="rTrackingUrlRow" style="display:none;align-items:flex-start">
+        <span class="label">Tracking URL</span>
+        <a class="value" id="rTrackingUrlText" href="#" target="_blank" rel="noopener noreferrer" style="max-width:68%;overflow-wrap:anywhere">Open tracking page ↗</a>
+      </div>
       <div id="rTrackBtnWrap" style="display:none;margin-top:16px">
-        <a class="btn ghost" id="rTrackLink" href="#" target="_blank" rel="noopener" style="width:100%;text-align:center;display:block">Track with <span id="rCarrierName"></span> ↗</a>
+        <a class="btn ghost" id="rTrackLink" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;text-align:center;display:block">Track with <span id="rCarrierName"></span> ↗</a>
       </div>
     </div>
   </div>
@@ -154,6 +160,7 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
     if (!silent) msgEl.textContent = 'Checking…';
     try {
       const data = await fetchTrackingRecord(id);
+      if (!data || data.ok === false) throw new Error(data && data.error || 'Tracking service error');
       if (!data.found) {
         if (!silent) msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
         if (!silent) resultEl.style.display = 'none';
@@ -163,7 +170,7 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       render(data);
       startAutoRefresh();
     } catch (err) {
-      if (!silent) msgEl.textContent = 'Could not reach the tracking service right now. Try again shortly.';
+      if (!silent) msgEl.textContent = 'Could not reach the tracking service right now. ' + (err && err.message ? err.message : 'Try again shortly.');
     }
   }
 
@@ -188,17 +195,22 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
     });
   }
 
-  // Refresh an already-open tracking page every 20 seconds after a valid lookup.
+  // Refresh every 30 seconds, only while this tab is visible; never overlap requests.
   let autoRefreshTimer = null;
+  let refreshInProgress = false;
   function startAutoRefresh() {
-    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-    autoRefreshTimer = setInterval(() => {
-      if (trackIdInput.value.trim()) check(true);
-    }, 20000);
+    if (autoRefreshTimer) return;
+    autoRefreshTimer = setInterval(async () => {
+      if (document.hidden || refreshInProgress || !trackIdInput.value.trim()) return;
+      refreshInProgress = true;
+      try { await check(true); } finally { refreshInProgress = false; }
+    }, 30000);
   }
 
   function render(data) {
     document.getElementById('rOrderId').textContent = data.orderId || trackIdInput.value.toUpperCase();
+    document.getElementById('rName').textContent = data.name || '—';
+    document.getElementById('rQuantity').textContent = data.quantity ? (data.quantity + (Number(data.quantity) === 1 ? ' unit' : ' units')) : '—';
     document.getElementById('rStatus').textContent = data.status || '—';
     document.getElementById('rUpdated').textContent = data.lastUpdated || '—';
 
@@ -230,11 +242,20 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       document.getElementById('rTrackingNumber').textContent = data.trackingNumber;
     } else { trackingRow.style.display = 'none'; }
 
+    const trackingUrlRow = document.getElementById('rTrackingUrlRow');
+    const trackingUrlText = document.getElementById('rTrackingUrlText');
     if (data.trackingUrl) {
+      trackingUrlRow.style.display = 'flex';
+      trackingUrlText.href = data.trackingUrl;
+      trackingUrlText.textContent = data.trackingUrl;
       trackBtnWrap.style.display = 'block';
       document.getElementById('rTrackLink').href = data.trackingUrl;
       document.getElementById('rCarrierName').textContent = data.carrier || 'courier';
-    } else { trackBtnWrap.style.display = 'none'; }
+    } else {
+      trackingUrlRow.style.display = 'none';
+      trackingUrlText.removeAttribute('href');
+      trackBtnWrap.style.display = 'none';
+    }
 
     resultEl.style.display = 'block';
   }
