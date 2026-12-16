@@ -72,6 +72,8 @@ select option{background:var(--surface);color:var(--text)}
 form button{grid-column:1/-1}
 .price{font-size:1.6em;font-weight:800;color:var(--accent)}
 .price span{font-size:.48em;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+.order-product-image{display:block;width:100%;max-width:520px;max-height:390px;object-fit:contain;margin:0 auto 18px;border-radius:12px;background:#eef0ef;border:1px solid var(--border)}
+.order-product-caption{text-align:center;color:var(--muted);font-size:.82em;margin:-8px 0 16px}
 footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 footer a{color:var(--muted);text-decoration:underline}
 code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius:5px;font-size:.85em}
@@ -212,6 +214,8 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     <h2 style="font-size:1.15em">Prefer a pre-built unit?</h2>
     <p style="color:var(--muted);font-size:.92em">For those who'd rather not build it themselves — a ready-to-use unit, shipped to you.</p>
     <div class="card">
+      <img class="order-product-image" src="images/vcdt-c3-product.png" alt="VCD Tool pre-built unit" loading="lazy" decoding="async">
+      <p class="order-product-caption">VCD Tool pre-built unit</p>
       <div class="price" style="font-size:1.2em">₹750 <span>+ shipping, calculated by your pincode</span></div>
       <form id="orderForm">
         <div class="full">
