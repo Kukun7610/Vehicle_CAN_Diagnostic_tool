@@ -216,7 +216,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     <div class="card">
       <img class="order-product-image" src="images/vcdt-c3-product.png" alt="VCD Tool pre-built unit" loading="lazy" decoding="async">
       <p class="order-product-caption">VCD Tool pre-built unit</p>
-      <div class="price" style="font-size:1.2em">₹750 <span>+ shipping, calculated by your pincode</span></div>
+      <div class="price" style="font-size:1.2em">₹850/- <span>Including free shipping</span></div>
       <form id="orderForm">
         <div class="full">
           <label>Full name</label>
@@ -255,7 +255,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
         </div>
         <button class="btn primary" type="submit">Send order via WhatsApp</button>
       </form>
-      <p style="color:var(--muted);font-size:.85em;margin-top:8px">This opens WhatsApp with your order details pre-filled. Payment and final shipping cost are confirmed directly with me over chat.</p>
+      <p style="color:var(--muted);font-size:.85em;margin-top:8px">This opens WhatsApp with your order details pre-filled. Price: ₹850 per unit, including free shipping. Payment instructions will be confirmed directly over chat.</p>
       <div id="orderIdBox" style="display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--border)">
         <div style="font-size:.85em;color:var(--muted)">Your Order ID — save this to check your order status anytime</div>
         <div id="orderIdText" style="font-size:1.2em;font-weight:800;color:var(--accent);letter-spacing:.03em"></div>
@@ -390,7 +390,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     const trackingUrl = new URL('/status/', window.location.origin);
     trackingUrl.searchParams.set('id', orderId);
     const trackingLink = trackingUrl.toString();
-    const msg = `*New Order – VCD Tool*\n\n*Order ID:* ${orderId}\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Price:* ₹750 each + shipping (by pincode)\n\n*Track your order:* ${trackingLink}`;
+    const msg = `*New Order – VCD Tool*\n\n*Order ID:* ${orderId}\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Unit price:* ₹850 (including free shipping)\n*Shipping:* FREE\n*Total:* ₹${(Number(qty) || 1) * 850}\n\n*Track your order:* ${trackingLink}`;
     window.open(`https://wa.me/919776220297?text=${encodeURIComponent(msg)}`, '_blank');
     document.getElementById('orderIdBox').style.display = 'block';
     document.getElementById('orderIdText').textContent = orderId;
