@@ -63,6 +63,14 @@ input:focus{outline:none;border-color:var(--accent)}
 @keyframes loaderIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.loader-ring{animation:none;border-top-color:var(--accent)}.loading-progress{animation:none;width:100%;opacity:.65}}
 #result{display:none;margin-top:22px}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:1000;background:rgba(8,15,11,.66);padding:18px;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.tracking-modal{width:min(100%,520px);max-height:min(82vh,760px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.3);animation:loaderIn .18s ease-out}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.modal-head h2{font-size:1.15rem;margin:0}
+.modal-close{border:1px solid var(--border);background:var(--chip);color:var(--text);border-radius:9px;width:36px;height:36px;font-size:1.2rem;cursor:pointer}
+.tracking-current{display:inline-flex;align-items:center;gap:7px;margin:6px 0 12px;padding:6px 12px;border-radius:99px;background:#e8f1ff;color:#1d4ed8;font-size:.86em;font-weight:750}.tracking-current.state-booked{background:#e8f1ff;color:#1d4ed8}.tracking-current.state-transit{background:#fff1df;color:#b45309}.tracking-current.state-out{background:#fff0df;color:#c2410c}.tracking-current.state-delivered{background:#e7f8ed;color:#15803d}.tracking-current.state-exception{background:#feecec;color:#b91c1c}.tracking-current.state-other{background:var(--chip);color:var(--text)}
+body.modal-open{overflow:hidden}
 .oid{font-size:.8em;color:var(--muted);letter-spacing:.03em}
 .oid strong{color:var(--text);font-size:1.15em;letter-spacing:.04em}
 .timeline{list-style:none;padding:0;margin:22px 0 0}
@@ -82,6 +90,10 @@ input:focus{outline:none;border-color:var(--accent)}
 .detail-row .label{color:var(--muted)}
 .detail-row .value{font-weight:600;text-align:right}
 code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius:5px;font-size:.85em}
+.india-tracking{display:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+.india-tracking h3{font-size:1.05em;margin:0 0 4px}.india-tracking .tracking-note{font-size:.82em;color:var(--muted);margin:0 0 14px}
+.scan-list{list-style:none;padding:0;margin:12px 0 0}.scan-item{position:relative;padding:0 0 18px 28px;border-left:2px solid var(--border);margin-left:7px}.scan-item:last-child{border-left-color:transparent;padding-bottom:0}.scan-item:before{content:'';position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:#64748b;box-shadow:0 0 0 3px var(--chip)}.scan-item.state-booked:before{background:#2563eb}.scan-item.state-transit:before{background:#f59e0b}.scan-item.state-out:before{background:#ea580c}.scan-item.state-delivered:before{background:#16a34a}.scan-item.state-exception:before{background:#dc2626}
+.scan-status{font-weight:700;font-size:.9em}.scan-meta{font-size:.8em;color:var(--muted);margin-top:2px}.scan-empty{font-size:.88em;color:var(--muted);padding:12px;border-radius:8px;background:var(--chip)}
 .cancelled-banner{display:none;margin-top:20px;padding:16px;border-radius:10px;background:color-mix(in srgb, #c0392b 12%, var(--surface));border:1px solid color-mix(in srgb, #c0392b 35%, var(--border));color:#c0392b;font-weight:600;text-align:center}
 footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 </style>
@@ -111,7 +123,7 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
     <div class="loading-panel" id="loadingPanel" role="status" aria-live="polite" aria-atomic="true">
       <div class="loader-ring" aria-hidden="true"></div>
       <p class="loading-title">Finding your order details…</p>
-      <p class="loading-subtitle">Please wait while we securely retrieve the latest information.</p>
+      <p class="loading-subtitle">Connecting to the order records and retrieving the latest status.</p>
       <div class="loading-track" aria-hidden="true"><div class="loading-progress" id="loadingProgress"></div></div>
       <div class="loading-count" id="loadingCount">Loading order information…</div>
     </div>
@@ -149,10 +161,24 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
         <a class="value" id="rTrackingUrlText" href="#" target="_blank" rel="noopener noreferrer" style="max-width:68%;overflow-wrap:anywhere">Open tracking page ↗</a>
       </div>
       <div id="rTrackBtnWrap" style="display:none;margin-top:16px">
-        <a class="btn ghost" id="rTrackLink" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;text-align:center;display:block">Track with <span id="rCarrierName"></span> ↗</a>
+        <button class="btn primary" id="openTrackingModal" type="button" style="width:100%">Track Shipment · View Latest Status</button>
       </div>
     </div>
   </div>
+</div>
+
+<div class="modal-backdrop" id="trackingModal" role="dialog" aria-modal="true" aria-labelledby="trackingModalTitle" aria-hidden="true">
+  <section class="tracking-modal">
+    <div class="modal-head">
+      <h2 id="trackingModalTitle">India Post Tracking History</h2>
+      <button class="modal-close" id="closeTrackingModal" type="button" aria-label="Close tracking history">×</button>
+    </div>
+    <div class="tracking-current" id="indiaTrackingCurrent">Latest status will appear here</div>
+    <p class="tracking-note" id="indiaTrackingSummary">Shipment scan updates appear when India Post records a movement; this is not live GPS tracking.</p>
+    <div class="scan-empty" id="indiaTrackingMessage">Tracking scans will appear here once available.</div>
+    <ol class="scan-list" id="indiaScanList"></ol>
+    <p class="tracking-note" style="margin-top:16px">Tracking events are updated as reported by India Post. This is not live GPS tracking.</p>
+  </section>
 </div>
 
 <footer>
@@ -260,13 +286,27 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
     }, 30000);
   }
 
+  // Convert API timestamps to customer-friendly Indian Standard Time (IST).
+  // The source timestamp remains unchanged; this only affects presentation.
+  function formatIndianTimestamp(value) {
+    if (value === null || value === undefined || value === '') return '';
+    const date = value instanceof Date ? value : new Date(String(value));
+    if (Number.isNaN(date.getTime())) return String(value);
+    const formatted = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hour12: true
+    }).format(date);
+    return formatted + ' IST';
+  }
+
   function render(data) {
     document.getElementById('rOrderId').textContent = data.orderId || trackIdInput.value.toUpperCase();
     document.getElementById('rName').textContent = data.name || '—';
     document.getElementById('rQuantity').textContent = data.quantity ? (data.quantity + (Number(data.quantity) === 1 ? ' unit' : ' units')) : '—';
     document.getElementById('rVariant').textContent = 'VCDT-C3';
     document.getElementById('rStatus').textContent = data.status || '—';
-    document.getElementById('rUpdated').textContent = data.lastUpdated || '—';
+    document.getElementById('rUpdated').textContent = formatIndianTimestamp(data.lastUpdated) || '—';
 
     const timelineEl = document.getElementById('timeline');
     const cancelledEl = document.getElementById('cancelledBanner');
@@ -302,17 +342,86 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       trackingUrlRow.style.display = 'flex';
       trackingUrlText.href = data.trackingUrl;
       trackingUrlText.textContent = data.trackingUrl;
-      trackBtnWrap.style.display = 'block';
-      document.getElementById('rTrackLink').href = data.trackingUrl;
-      document.getElementById('rCarrierName').textContent = data.carrier || 'courier';
+      trackBtnWrap.style.display = data.trackingNumber ? 'block' : 'none';
     } else {
       trackingUrlRow.style.display = 'none';
       trackingUrlText.removeAttribute('href');
-      trackBtnWrap.style.display = 'none';
+      trackBtnWrap.style.display = data.trackingNumber ? 'block' : 'none';
     }
 
+    renderIndiaTracking(data.indiaTracking || null, data.trackingNumber || '');
     resultEl.style.display = 'block';
   }
+
+  // Map India Post scan wording to clear customer-facing visual categories.
+  function classifyShipmentStatus(value) {
+    const status = String(value || '').toLowerCase().replace(/[_-]+/g, ' ');
+    if (/exception|undeliver|delivery failed|not delivered| ವಿಫಲ| ವಿಫಲ|return(ed)? to|rto|address issue|insufficient address|held| задерж|attempted/.test(status)) return { key: 'exception', icon: '⚠️', label: 'Delivery exception' };
+    if (/delivered|item delivery confirmed|delivery confirmed/.test(status)) return { key: 'delivered', icon: '✅', label: 'Delivered' };
+    if (/out for delivery|out for|with delivery|delivery agent|delivery office/.test(status)) return { key: 'out', icon: '🛵', label: 'Out for delivery' };
+    if (/in transit|transit|dispatched|despatched|bagged|received at|reached|forwarded|sent to|processed at|item dispatched/.test(status)) return { key: 'transit', icon: '🚚', label: 'In transit' };
+    if (/booked|booking|item accepted|accepted at|shipment created|manifested/.test(status)) return { key: 'booked', icon: '📦', label: 'Booked' };
+    return { key: 'other', icon: '📍', label: 'Shipment update' };
+  }
+
+  function renderIndiaTracking(tracking, trackingNumber) {
+    const message = document.getElementById('indiaTrackingMessage');
+    const list = document.getElementById('indiaScanList');
+    const currentBadge = document.getElementById('indiaTrackingCurrent');
+    const openButton = document.getElementById('openTrackingModal');
+    if (!trackingNumber) { document.getElementById('rTrackBtnWrap').style.display = 'none'; return; }
+    if (openButton) openButton.disabled = false;
+    list.replaceChildren();
+    if (!tracking || tracking.ok === false) {
+      currentBadge.className = 'tracking-current state-exception';
+      currentBadge.textContent = '⚠️ Tracking temporarily unavailable';
+      message.style.display = 'block';
+      message.textContent = tracking && tracking.message ? tracking.message : 'Tracking scans are temporarily unavailable. Please check again later.';
+      return;
+    }
+    const scans = Array.isArray(tracking.scans) ? tracking.scans : [];
+    const current = tracking.status || tracking.current_status || tracking.currentStatus || (scans[0] && (scans[0].status || scans[0].description || scans[0].event)) || '';
+    const currentState = classifyShipmentStatus(current);
+    currentBadge.className = 'tracking-current state-' + currentState.key;
+    currentBadge.textContent = current ? currentState.icon + ' ' + currentState.label + ' · ' + current : '📍 Tracking history';
+    document.getElementById('indiaTrackingSummary').textContent = current
+      ? 'Latest reported status: ' + current + '. Scan updates appear when India Post records a movement.'
+      : 'Latest reported parcel scans. Updates appear when India Post records a movement.';
+    if (!scans.length) {
+      message.style.display = 'block';
+      message.textContent = tracking.message || 'No scan events are available yet. The first scan may appear after the parcel is accepted by India Post.';
+      return;
+    }
+    message.style.display = 'none';
+    scans.forEach(scan => {
+      const rawStatus = scan.status || scan.description || scan.event || 'Shipment update';
+      const state = classifyShipmentStatus(rawStatus);
+      const li = document.createElement('li'); li.className = 'scan-item state-' + state.key;
+      const title = document.createElement('div'); title.className = 'scan-status';
+      title.textContent = state.icon + ' ' + rawStatus;
+      const meta = document.createElement('div'); meta.className = 'scan-meta';
+      const scanTime = formatIndianTimestamp(scan.at || scan.date || scan.timestamp || scan.event_date || '');
+      const parts = [scanTime, scan.location || scan.city || scan.office || '', scan.note || scan.remarks || ''].filter(Boolean);
+      meta.textContent = parts.join(' · ');
+      li.append(title, meta); list.appendChild(li);
+    });
+  }
+
+  const trackingModal = document.getElementById('trackingModal');
+  const closeTrackingModal = () => {
+    trackingModal.classList.remove('open');
+    trackingModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+  };
+  document.getElementById('openTrackingModal').addEventListener('click', () => {
+    trackingModal.classList.add('open');
+    trackingModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    document.getElementById('closeTrackingModal').focus();
+  });
+  document.getElementById('closeTrackingModal').addEventListener('click', closeTrackingModal);
+  trackingModal.addEventListener('click', (event) => { if (event.target === trackingModal) closeTrackingModal(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && trackingModal.classList.contains('open')) closeTrackingModal(); });
 </script>
 </body>
 </html>
