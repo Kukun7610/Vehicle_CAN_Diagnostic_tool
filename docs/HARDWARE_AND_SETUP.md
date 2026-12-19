@@ -18,7 +18,7 @@ Don't want to build one? [Order a ready-to-use unit](https://vcdtool.is-a.softwa
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | **ESP32-C3 Super Mini** [Buy Link](https://www.flyrobo.in/esp32-c3-super-mini-development-board-with-4mb-flash?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) or **ESP32-WROOM 32** dev board [Buy Link](https://www.flyrobo.in/esp32-38-pin-development-board-cp2102-type-c-wifi-and-bluetooth?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) | Pick one — this guide covers both |
+| 1 | **ESP32-C3 Super Mini** [Buy Link](https://www.flyrobo.in/esp32-c3-supermini-development-board-wifi-bluetooth-usb-c-soldered?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) or **ESP32-WROOM 32** dev board [Buy Link](https://www.flyrobo.in/esp32-38-pin-development-board-cp2102-type-c-wifi-and-bluetooth?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) | Pick one — this guide covers both |
 | 1 | **SN65HVD230** CAN transceiver module [Buy Link](https://www.flyrobo.in/wcmcu-230-can-bus-module-based-on-sn65hvd230?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) | 3.3 V, matches ESP32 logic levels |
 | 4 | Female-to-female jumper wires [Buy Link](https://www.flyrobo.in/40pcs_10cm_female_to_female_jumper_cable_wire_for_arduino?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) | Board ⇄ transceiver |
 | 2 | Female-to-male jumper wires [Buy Link](https://www.flyrobo.in/10cm_male_to_female_jumper_cable_wire_for_arduino?tracking=uD5akSMCnk2wrH3v8xUQ95xShNEslxQ1L4Dzx5UPEzlfhJZl9ZtyWTFAKcVb5GHd) | Transceiver ⇄ vehicle connector |
