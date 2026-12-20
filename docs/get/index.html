@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f8f6">
+<title>Get VCD Tool — VCDT-C3</title>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KMQ6KF3L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<style>
+:root{
+  --bg:#f7f8f6; --surface:#fff; --text:#15201c; --muted:#5b6b64; --border:#e1e6e2;
+  --accent:#1f7a4d; --accent2:#0e8f6f; --chip:#eef4f0; --code:#0f1613; --code-text:#d9f2e6;
+  color-scheme: light dark;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1512; --surface:#161d19; --text:#e8efe9; --muted:#9db3a8; --border:#263129;
+    --accent:#36c488; --accent2:#2aa876; --chip:#1c2520; --code:#0a0f0c; --code-text:#bdf0d6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --surface:#161d19; --text:#e8efe9; --muted:#9db3a8; --border:#263129;
+  --accent:#36c488; --accent2:#2aa876; --chip:#1c2520; --code:#0a0f0c; --code-text:#bdf0d6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header.top{padding:16px 0;border-bottom:1px solid var(--border);position:sticky;top:0;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(8px);z-index:5}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.05em;letter-spacing:-.01em}
+.brand img{width:44px;height:44px;display:block}
+.hero-logo{width:140px;height:140px;margin:0 auto 14px;display:block}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:6px 10px;border-radius:7px;font-size:.88em;text-decoration:none;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
+nav a:hover{background:var(--chip);color:var(--text)}
+.hero{padding:56px 0 32px;text-align:center}
+.hero h1{font-size:clamp(1.7em,5vw,2.3em);margin:.2em 0;font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);max-width:560px;margin:0 auto}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.badge{background:var(--chip);border:1px solid var(--border);padding:5px 12px;border-radius:999px;font-size:.76em;font-weight:600;color:var(--muted)}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-block;padding:11px 20px;border-radius:9px;text-decoration:none;font-weight:600;font-size:.95em;border:1px solid transparent;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px);opacity:.92}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.ghost{background:transparent;border-color:var(--border);color:var(--text)}
+section{padding:40px 0;border-top:1px solid var(--border)}
+h2{font-size:1.35em;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.tag{display:inline-block;background:var(--chip);color:var(--accent2);font-size:.72em;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-bottom:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.steps{padding-left:1.2em}
+.steps li{margin-bottom:10px}
+.flash-box{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#flashStatus{font-size:.88em;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+input[type=file]{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.grid .card{margin-top:0}
+.grid h3{margin:0 0 4px;font-size:1em}
+.grid p{margin:0;color:var(--muted);font-size:.9em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+form>div.full{grid-column:1/-1}
+label{font-size:.82em;color:var(--muted);display:block;margin-bottom:4px;font-weight:600}
+input,textarea,select{width:100%;padding:10px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:.95em;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+select option{background:var(--surface);color:var(--text)}
+form button{grid-column:1/-1}
+.price{font-size:1.6em;font-weight:800;color:var(--accent)}
+.price span{font-size:.48em;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+.product-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 auto 18px;max-width:920px}
+.product-gallery figure{margin:0;min-width:0}
+.order-product-image{display:block;width:100%;height:clamp(150px,26vw,290px);object-fit:contain;border-radius:12px;background:#f7f8f8;border:1px solid var(--border)}
+.order-product-caption{text-align:center;color:var(--muted);font-size:.82em;margin:7px 0 0}
+@media(max-width:620px){.product-gallery{grid-template-columns:1fr;max-width:440px}.order-product-image{height:260px}}
+footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
+footer a{color:var(--muted);text-decoration:underline}
+code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius:5px;font-size:.85em}
+.carousel{position:relative;max-width:440px;margin:16px auto 0;border-radius:16px;overflow:hidden;background:#0c1512;border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.carousel-slide{flex:0 0 50%;width:50%;aspect-ratio:9/18.5;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0c1512;border-right:1px solid rgba(255,255,255,.06)}
+.carousel-slide:nth-child(even){border-right:none}
+.carousel-slide img{width:100%;height:100%;object-fit:contain;display:block}
+.carousel-dots{display:flex;gap:6px;justify-content:center;padding:12px 0 4px}
+.carousel-dots button{width:7px;height:7px;border-radius:50%;border:none;background:var(--border);padding:0;cursor:pointer}
+.carousel-dots button.active{background:var(--accent);width:20px;border-radius:4px;transition:width .3s}
+.carousel-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.4);color:#fff;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1em;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.carousel-nav:hover{background:rgba(0,0,0,.6)}
+.carousel-nav.prev{left:10px}
+.carousel-nav.next{right:10px}
+@media (max-width:540px){ form{grid-template-columns:1fr} }
+.step-list{list-style:none;padding:0;margin:14px 0 0;counter-reset:step}
+.step-list li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.step-list li::before{counter-increment:step;content:counter(step);flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.9em;display:flex;align-items:center;justify-content:center}
+.step-list li span{padding-top:4px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" style="text-decoration:none;color:var(--text)"><img src="/images/vcd-tool-logo.svg" alt="VCD Tool logo"> VCD Tool</a>
+  <nav><a href="/">Home</a><a href="/status/" class="btn ghost" style="padding:6px 12px;font-size:.85em">Check Status</a></nav>
+</div></header>
+<section style="border-top:0;padding-top:32px">
+ <div class="wrap">
+  <h1 style="font-size:clamp(1.6em,5vw,2.2em);margin:0 0 6px">Get your VCDT-C3</h1>
+  <p style="color:var(--muted);margin:0">A ready-to-use VCD Tool unit, delivered to your address.</p>
+  <div class="card">
+   <div class="product-gallery" aria-label="VCDT-C3 product photos">
+    <figure><img class="order-product-image" src="/images/vcdt-c3-product.webp" alt="VCD Tool VCDT-C3 unit" loading="eager" decoding="async"><figcaption class="order-product-caption">VCDT-C3 · Product view</figcaption></figure>
+    <figure><img class="order-product-image" src="/images/vcdt-c3-angle-1.webp" alt="VCD Tool VCDT-C3 enclosure with wiring" loading="lazy" decoding="async"><figcaption class="order-product-caption">Enclosure and wiring</figcaption></figure>
+    <figure><img class="order-product-image" src="/images/vcdt-c3-angle-2.webp" alt="VCD Tool VCDT-C3 enclosure showing USB-C port" loading="lazy" decoding="async"><figcaption class="order-product-caption">USB-C and board view</figcaption></figure>
+   </div>
+   <div class="price" style="font-size:1.35em">₹850/- <span>Including free shipping</span></div>
+   <form id="orderForm">
+        <div class="full">
+          <label>Full name</label>
+          <input id="oName" required>
+        </div>
+        <div>
+          <label>Phone number</label>
+          <input id="oPhone" required>
+        </div>
+        <div>
+          <label>Email address <span style="font-weight:400">(optional)</span></label>
+          <input id="oEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div>
+          <label>State</label>
+          <select id="oState" required>
+            <option value="">Select state</option>
+            <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Delhi (NCT)</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Chandigarh</option><option>Puducherry</option><option>Other / Outside India</option>
+          </select>
+        </div>
+        <div>
+          <label>District</label>
+          <input id="oDistrict" required>
+        </div>
+        <div>
+          <label>City / Town</label>
+          <input id="oCity" required>
+        </div>
+        <div class="full">
+          <label>Street address / landmark</label>
+          <textarea id="oAddress" rows="2" required></textarea>
+        </div>
+        <div>
+          <label>Pincode</label>
+          <input id="oPincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input id="oQty" type="number" min="1" value="1" required>
+        </div>
+        <button class="btn primary" type="submit">Send order via WhatsApp</button>
+      </form>
+   <p style="color:var(--muted);font-size:.85em;margin-top:8px">Your order details will be prepared in WhatsApp and saved to the order tracking system. Price: ₹850 per unit, including free shipping. Payment instructions will be confirmed directly over chat.</p>
+   <div id="orderIdBox" style="display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--border)">
+    <div style="font-size:.85em;color:var(--muted)">Your Order ID — save this to check your order status anytime</div>
+    <div id="orderIdText" style="font-size:1.2em;font-weight:800;color:var(--accent);letter-spacing:.03em"></div>
+    <div style="font-size:.85em;color:var(--muted);margin-top:10px">Your direct tracking link</div>
+    <a id="orderTrackingLink" href="#" style="display:block;overflow-wrap:anywhere;font-size:.9em;font-weight:650;margin-top:3px">Open order tracking ↗</a>
+    <button id="copyTrackingLink" type="button" class="btn ghost" style="margin-top:10px;padding:7px 12px;font-size:.82em">Copy tracking link</button>
+   </div>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap"><p><a href="/">← Back to VCD Tool homepage</a></p><p>Not affiliated with, endorsed by, or sponsored by Ather Energy Limited. Released under Apache-2.0.</p></div></footer>
+<script>
+  document.getElementById('orderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('oName').value;
+    const phone = document.getElementById('oPhone').value;
+    const email = document.getElementById('oEmail').value.trim();
+    const state = document.getElementById('oState').value;
+    const district = document.getElementById('oDistrict').value;
+    const city = document.getElementById('oCity').value;
+    const address = document.getElementById('oAddress').value;
+    const pincode = document.getElementById('oPincode').value;
+    const qty = document.getElementById('oQty').value;
+    const orderId = genOrderId();
+    const trackingUrl = new URL('/status/', window.location.origin);
+    trackingUrl.searchParams.set('id', orderId);
+    const trackingLink = trackingUrl.toString();
+    const msg = `*New Order – VCD Tool*\n\n*Order ID:* ${orderId}\n*Name:* ${name}\n*Phone:* ${phone}\n${email ? '*Email:* ' + email + '\n' : ''}*Address:*\n\`\`\`${address}, ${city}, ${district}, ${state}\`\`\`\n*Pincode:* \`${pincode}\`\n*Quantity:* ${qty}\n*Unit price:* ₹850 (including free shipping)\n*Shipping:* FREE\n*Total:* ₹${(Number(qty) || 1) * 850}\n\n*Track your order:* ${trackingLink}`;
+    window.open(`https://wa.me/919776220297?text=${encodeURIComponent(msg)}`, '_blank');
+    document.getElementById('orderIdBox').style.display = 'block';
+    document.getElementById('orderIdText').textContent = orderId;
+    const trackingAnchor = document.getElementById('orderTrackingLink');
+    trackingAnchor.href = trackingLink;
+    trackingAnchor.textContent = trackingLink;
+    document.getElementById('copyTrackingLink').onclick = async () => {
+      const button = document.getElementById('copyTrackingLink');
+      try {
+        await navigator.clipboard.writeText(trackingLink);
+        button.textContent = 'Copied!';
+      } catch (_) {
+        window.prompt('Copy your tracking link:', trackingLink);
+      }
+    };
+    logOrderToSheet(orderId, {
+      name, phone, email, address, city, district, state, pincode, quantity: qty
+    });
+  });
+
+  function genOrderId() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I to avoid confusion
+    let s = '';
+    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return 'VCD-' + s;
+  }
+
+  // Same Apps Script Web App URL used by the status page's TRACK_API_URL.
+  const ORDER_LOG_API_URL = 'https://script.google.com/macros/s/AKfycbw-g4MeYuHxiILzhoArjq5kjNa4kAHHgGju6f5HBWp5GHbItm6UQ4nG3qzWj6Qs4PjLiQ/exec';
+
+  function logOrderToSheet(orderId, details) {
+    const box = document.getElementById('orderIdBox');
+    let note = document.getElementById('sheetLogStatus');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'sheetLogStatus';
+      note.style.cssText = 'font-size:.85em;margin-top:7px;color:var(--muted)';
+      box.appendChild(note);
+    }
+    note.textContent = 'Saving your order to the tracking system…';
+    const callback = 'vcdOrderCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let finished = false;
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      script.remove();
+      try { delete window[callback]; } catch (_) { window[callback] = undefined; }
+    };
+    const timer = setTimeout(() => {
+      cleanup();
+      note.textContent = 'Order message opened in WhatsApp, but sheet confirmation timed out. Please contact us with Order ID ' + orderId + '.';
+      note.style.color = '#b45309';
+    }, 12000);
+    window[callback] = (data) => {
+      cleanup();
+      if (data && data.ok && data.duplicate) {
+        if (data.duplicateDetails) {
+          note.textContent = 'Duplicate order detected. An identical order is already awaiting confirmation. Existing Order ID: ' + (data.existingOrderId || 'not available') + '.';
+        } else {
+          note.textContent = 'This Order ID has already been recorded. No second row was created.';
+        }
+        note.style.color = '#b45309';
+      } else if (data && data.ok && Array.isArray(data.savedFields)) {
+        note.textContent = '✓ Order saved with all customer details (' + data.savedFields.join(', ') + ').';
+        note.style.color = '#16803c';
+      } else if (data && data.ok) {
+        note.textContent = 'Order response received, but the server did not confirm all customer fields. Please contact us with Order ID ' + orderId + '.';
+        note.style.color = '#b45309';
+      } else {
+        note.textContent = 'Could not save this order automatically: ' + ((data && data.error) || 'Unknown error') + '. Please contact us with your Order ID.';
+        note.style.color = '#b45309';
+      }
+    };
+    const query = new URLSearchParams({
+      action: 'log', orderId, callback,
+      name: details.name || '', phone: details.phone || '', email: details.email || '',
+      address: details.address || '', city: details.city || '',
+      district: details.district || '', state: details.state || '',
+      pincode: details.pincode || '', quantity: details.quantity || '1'
+    });
+    script.onerror = () => {
+      cleanup();
+      note.textContent = 'Could not connect to the tracking system. Please contact us with your Order ID ' + orderId + '.';
+      note.style.color = '#b45309';
+    };
+    script.src = ORDER_LOG_API_URL + '?' + query.toString();
+    document.head.appendChild(script);
+  }
+
+</script>
+</body></html>
