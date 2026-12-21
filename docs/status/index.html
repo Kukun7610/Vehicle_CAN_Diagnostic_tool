@@ -132,7 +132,7 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       <div class="oid">Order <strong id="rOrderId"></strong></div>
       <div class="detail-row" id="rNameRow"><span class="label">Customer name</span><span class="value" id="rName">—</span></div>
       <div class="detail-row" id="rQuantityRow"><span class="label">Quantity</span><span class="value" id="rQuantity">—</span></div>
-      <div class="detail-row" id="rVariantRow"><span class="label">VCD Tool variant</span><span class="value" id="rVariant">VCDT-C3</span></div>
+      <div class="detail-row" id="rVariantRow"><span class="label">Variant / Device ID</span><span class="value" id="rVariant">VCDT-C3</span></div>
 
       <ul class="timeline" id="timeline">
         <li><div class="dot">1</div><span class="step-title">Order Received</span><div class="step-desc">Your order details have been received.</div></li>
@@ -151,6 +151,9 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 
       <div style="margin-top:22px">
         <div class="detail-row"><span class="label">Status</span><span class="value" id="rStatus">—</span></div>
+        <div class="detail-row" id="rAmountRow" style="display:none"><span class="label">Amount</span><span class="value" id="rAmount">—</span></div>
+        <div class="detail-row" id="rTransactionRow" style="display:none"><span class="label">Transaction No.</span><span class="value" id="rTransaction">—</span></div>
+        <div class="detail-row" id="rCanBusRow" style="display:none"><span class="label">CAN-H / CAN-L</span><span class="value" id="rCanBus">—</span></div>
         <div class="detail-row"><span class="label">Last updated</span><span class="value" id="rUpdated">—</span></div>
         <div class="detail-row" id="rCarrierRow" style="display:none"><span class="label">Carrier</span><span class="value" id="rCarrier">—</span></div>
         <div class="detail-row" id="rTrackingRow" style="display:none"><span class="label">Tracking number</span><span class="value"><code id="rTrackingNumber"></code></span></div>
@@ -304,8 +307,12 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
     document.getElementById('rOrderId').textContent = data.orderId || trackIdInput.value.toUpperCase();
     document.getElementById('rName').textContent = data.name || '—';
     document.getElementById('rQuantity').textContent = data.quantity ? (data.quantity + (Number(data.quantity) === 1 ? ' unit' : ' units')) : '—';
-    document.getElementById('rVariant').textContent = 'VCDT-C3';
+    const deviceId = String(data.deviceId || '').trim();
+    document.getElementById('rVariant').textContent = deviceId ? 'VCDT-C3 · ' + deviceId : 'VCDT-C3';
     document.getElementById('rStatus').textContent = data.status || '—';
+    setOptionalDetail('rAmountRow', 'rAmount', data.amount);
+    setOptionalDetail('rTransactionRow', 'rTransaction', data.transactionNo);
+    setOptionalDetail('rCanBusRow', 'rCanBus', data.canBus);
     document.getElementById('rUpdated').textContent = formatIndianTimestamp(data.lastUpdated) || '—';
 
     const timelineEl = document.getElementById('timeline');
@@ -351,6 +358,14 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 
     renderIndiaTracking(data.indiaTracking || null, data.trackingNumber || '');
     resultEl.style.display = 'block';
+  }
+
+
+  function setOptionalDetail(rowId, valueId, value) {
+    const row = document.getElementById(rowId);
+    const cleanValue = value === null || value === undefined ? '' : String(value).trim();
+    row.style.display = cleanValue ? 'flex' : 'none';
+    document.getElementById(valueId).textContent = cleanValue || '—';
   }
 
   // Map India Post scan wording to clear customer-facing visual categories.
