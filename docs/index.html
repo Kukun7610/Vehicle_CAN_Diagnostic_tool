@@ -3,8 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <title>VCD Tool — Vehicle CAN Diagnostic Tool</title>
-<meta name="claude:search" content="Landing page for the open-source VCD Tool, an ESP32-based CAN bus diagnostic dashboard for Ather electric scooters, branded with its own titanium-silver scooter logo. Lets visitors flash firmware to their ESP32 directly from the browser (DIY path), read the hardware guide, or request a pre-built unit via WhatsApp order form. Resembles a product/open-source-project landing page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="VCD Tool is an onboard CAN data decoder for compatible Ather electric scooters. Monitor decoded vehicle, battery, motor and charger information locally on your phone or PC.">
+<meta name="keywords" content="VCD Tool, VCDT-C3, Ather CAN decoder, Ather 450X diagnostics, Ather Rizta, CAN bus reader, electric scooter monitoring">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="VCD Tool">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VCD Tool — Understand Your Scooter's CAN Data">
+<meta property="og:description" content="A local onboard CAN data decoder for compatible Ather scooters. View decoded vehicle, battery, motor and charger information on your phone or PC.">
+<meta property="og:image" content="/images/vcdt-c3-product.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VCD Tool — Vehicle CAN Data Decoder">
+<meta name="twitter:description" content="Understand your scooter's CAN data with a local, easy-to-read dashboard.">
+<meta name="twitter:image" content="/images/vcdt-c3-product.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VCD Tool","description":"An onboard CAN data decoder and local dashboard for compatible electric scooters.","potentialAction":{"@type":"SearchAction","target":"https://vcdtool.in/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+<meta name="description" content="VCD Tool is an onboard CAN data decoder for compatible Ather electric scooters. Monitor decoded vehicle, battery, motor and charger information locally on your phone or PC.">
+<meta name="keywords" content="VCD Tool, VCDT-C3, Ather CAN decoder, Ather 450X diagnostics, Ather Rizta, CAN bus reader, electric scooter monitoring">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="VCD Tool">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VCD Tool — Understand Your Scooter's CAN Data">
+<meta property="og:description" content="A local onboard CAN data decoder for compatible Ather scooters. View decoded vehicle, battery, motor and charger information on your phone or PC.">
+<meta property="og:image" content="/images/vcdt-c3-product.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VCD Tool — Vehicle CAN Data Decoder">
+<meta name="twitter:description" content="Understand your scooter's CAN data with a local, easy-to-read dashboard.">
+<meta name="twitter:image" content="/images/vcdt-c3-product.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VCD Tool","description":"An onboard CAN data decoder and local dashboard for compatible electric scooters.","potentialAction":{"@type":"SearchAction","target":"https://vcdtool.in/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KMQ6KF3L"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -94,18 +119,40 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
 .step-list li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .step-list li::before{counter-increment:step;content:counter(step);flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.9em;display:flex;align-items:center;justify-content:center}
 .step-list li span{padding-top:4px}
+
+.vehicle-connector-guide{margin:14px 0 2px;max-width:100%;}
+.vehicle-connector-guide img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:var(--surface);}
+.vehicle-connector-guide figcaption{margin-top:7px;color:var(--muted);font-size:.86em;line-height:1.5;}
+.faq-list{display:grid;gap:10px;margin-top:16px}.faq-list details{padding:14px 16px}.faq-list summary{font-weight:700;cursor:pointer}.faq-list details p{margin:10px 0 0;color:var(--muted)}
 </style>
+<script>
+window.dataLayer = window.dataLayer || [];
+(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KMQ6KF3L');
+(function(){
+  var key='vcd_event_sequence_v1', seq=0;
+  try { seq=parseInt(sessionStorage.getItem(key)||'0',10)||0; } catch(e) {}
+  window.vcdTrack=function(eventName, params){
+    seq += 1; try { sessionStorage.setItem(key,String(seq)); } catch(e) {}
+    var payload=Object.assign({event:eventName,event_category:'vcd_tool',event_sequence:seq,page_path:location.pathname,page_title:document.title,site_session_sequence:seq,device_type:(/Mobi|Android/i.test(navigator.userAgent)?'mobile':'desktop')},params||{});
+    // Never send customer-entered or order-identifying data to analytics.
+    ['name','full_name','phone','email','address','pincode','order_id','transaction_no','device_id'].forEach(function(k){delete payload[k];});
+    window.dataLayer.push(payload);
+  };
+})();
+</script>
 </head>
 <body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KMQ6KF3L" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
 <header class="top">
   <div class="wrap">
     <div class="brand"><img src="images/vcd-tool-logo.svg" alt="VCD Tool logo"> VCD Tool</div>
     <nav>
-      <a href="#flash">Flash</a>
-      <a href="#diy">DIY</a>
-      <a href="#order">Order</a>
-      <a href="#docs">Docs</a>
+      <a href="#what-is-vcd">About</a>
+      <a href="/get/">Get your device</a>
+      <a href="#app">Android APK</a>
+      <a href="#flash">Flash firmware</a>
+      <a href="#faq">FAQ</a>
       <a href="/status/" class="btn ghost" style="padding:6px 12px;font-size:.85em">Check Status</a>
     </nav>
   </div>
@@ -113,27 +160,42 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
 
 <div class="hero wrap">
   <img class="hero-logo" src="images/vcd-tool-logo.svg" alt="VCD Tool logo">
-  <h1>Vehicle CAN Diagnostic Tool</h1>
-  <p>An open-source ESP32 dashboard that reads live battery, motor, BMS and charger telemetry from Ather electric scooters over CAN — no cloud, no phone pairing, just a Wi-Fi hotspot and a browser.</p>
-  <p style="color:var(--muted);font-size:.92em;max-width:600px;margin:10px auto 0">Our vision: make vehicle diagnostics open, understandable by the people who own the vehicle — not locked behind proprietary tools.</p>
-  <div class="badges">
-    <span class="badge">ESP32-C3 / WROOM </span>
-    <span class="badge">Arduino framework</span>
-    <span class="badge">CAN 500 kbit/s</span>
-    <span class="badge">Apache-2.0</span>
-  </div>
-  <div class="cta">
-    <a class="btn primary" href="#flash">⚡ Flash it yourself — free</a>
-    <a class="btn ghost" href="#order" style="opacity:.75;font-size:.9em">Or get a pre-built unit</a>
-    <a class="btn ghost" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool" target="_blank">View on GitHub</a>
+  <h1>Understand What Your Scooter Is Communicating</h1>
+  <p><strong>VCD Tool is an onboard CAN decoder.</strong> It listens to the data travelling across your vehicle’s CAN bus and turns that technical information into an easy-to-understand dashboard on your phone or browser.</p>
+  <p style="color:var(--muted);font-size:.92em;max-width:600px;margin:10px auto 0">Instead of looking at raw vehicle communication, you can view useful readings such as battery, motor, charger and vehicle information in a clear visual interface.</p>
+<div class="cta">
+    <a class="btn primary" href="/get/">Get your VCDT-C3 device</a>
+    <a class="btn ghost" href="#app">Download Android APK</a>
+    <a class="btn ghost" href="#flash">Flash firmware</a>
   </div>
 </div>
 
+
+<section id="what-is-vcd">
+  <div class="wrap">
+    <span class="tag">What is VCD Tool?</span>
+    <h2>Your vehicle data, made easier to understand</h2>
+    <p>Modern electric scooters exchange information between electronic modules using a communication network called CAN (Controller Area Network). VCD Tool listens to the available CAN data and decodes supported messages into readable values and visual indicators.</p>
+    <p>It is designed to help owners explore vehicle information through a local dashboard. It is a reader and display tool—not a replacement for the vehicle manufacturer’s service equipment.</p>
+  </div>
+</section>
+<section id="get-device">
+  <div class="wrap">
+    <span class="tag">Ready-made device</span>
+    <h2>Get your VCD Tool device</h2>
+    <p>Prefer a ready-to-use unit instead of sourcing and assembling the components? Get the VCDT-C3 pre-built device.</p>
+    <div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <img src="images/vcdt-c3-product.webp" alt="VCDT-C3 device" style="width:min(100%,220px);border-radius:12px" loading="lazy">
+      <div style="flex:1;min-width:220px"><h3>VCDT-C3</h3><p>Pre-built VCD Tool device · ₹850 including free shipping.</p><a class="btn primary" href="/get/">Get your VCDT-C3 →</a></div>
+    </div>
+  </div>
+</section>
+
 <section id="app">
   <div class="wrap">
-    <span class="tag">Companion app</span>
-    <h2>Dashboard, in your browser or as a native app</h2>
-    <p>The dashboard itself — the same screens whether you open it in a browser or install the native Android app.</p>
+    <span class="tag">Mobile app</span>
+    <h2>Use VCD Tool on your phone</h2>
+    <p>Access the VCD Tool dashboard from your phone using the Android app or your mobile browser.</p>
     <div class="card" style="padding:0;overflow:hidden;max-width:440px;margin-left:auto;margin-right:auto">
       <div class="carousel" id="shotCarousel" style="margin:0;border:none;box-shadow:none;border-radius:0">
         <div class="carousel-track" id="carouselTrack">
@@ -151,50 +213,16 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
       <div class="carousel-dots" id="carouselDots"></div>
     </div>
     <div class="card">
-      <p style="margin:0 0 10px">The same VCD Tool dashboard, wrapped as a native Android app. Connect to the <code>VCD-Tool</code> Wi-Fi hotspot ( passward <code>123456789</code> ) and open the app instead of a browser — same telemetry, same screens, just app-native.</p>
-      <a class="btn primary" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/releases/download/4.0/VCD-Tool-4.0.0-code15.apk">⬇️ Download APK </a>
+      <p style="margin:0 0 10px">Connect your phone to the <code>VCD-Tool</code> Wi-Fi network (password <code>123456789</code>), then open the dashboard in the Android app or your browser.</p>
+      <a class="btn primary" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/releases/download/3.0/VCD-Tool-3.5.0-code7.apk">Download Android APK</a>
       <p style="color:var(--muted);font-size:.85em;margin-top:10px">Not on Play Store — install from this direct link. You may need to allow “install from unknown sources” in Android settings.</p>
+      <p style="margin-top:12px"><span class="badge">iOS app — Coming soon</span></p>
+      <p style="margin-top:12px"><span class="badge">iOS app — Coming soon</span></p>
     </div>
   </div>
 </section>
 
-<section id="flash">
-  <div class="wrap">
-    <span class="tag">Step 1: Flash</span>
-    <h2>Flash the firmware from your browser</h2>
-    <p>Already have your ESP32 wired up? Pick your board — the matching firmware downloads automatically — then connect and flash. Requires Chrome or Edge on desktop, connected over USB.</p>
-    <div class="card">
-      <div class="flash-box">
-        <select id="boardSelect">
-          <option value="c3">ESP32-C3</option>
-          <option value="wroom32">ESP32 WROOM-32</option>
-        </select>
-        <button class="btn primary" id="flashBtn" type="button">Connect &amp; Flash</button>
-      </div>
-      <div id="flashStatus">Status: select your board, then click Connect &amp; Flash.</div>
-    </div>
-    <p>Once flashed, join Wi-Fi <code>VCD-Tool</code> (password <code>123456789</code>) and open <code>http://192.168.4.1</code>.</p>
-  </div>
-</section>
 
-<section id="diy">
-  <div class="wrap">
-    <span class="tag">Step 2: Build</span>
-    <h2>Don't have the hardware yet? Build it yourself</h2>
-    <p>You'll need an ESP32-C3 or WROOM-32 board and a CAN transceiver (SN65HVD230).</p>
-    <ol class="step-list">
-      <li><span><strong>Get the parts.</strong> Read the <a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup guide</a> for the parts list and wiring diagram.</span></li>
-      <li><span><strong>Wire it up.</strong> Connect the CAN transceiver (SN65HVD230) to the ESP32 and to the vehicle's CAN bus. Detailed steps <a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup guide</a> </span></li>
-      <li><span><strong>Flash the firmware.</strong> Use the browser flasher above — no Arduino IDE needed.</span></li>
-      <li><span><strong>Power on &amp; connect.</strong> Join the <code>VCD-Tool</code> Wi-Fi hotspot ( passward <code>123456789</code> ) and open the dashboard. ( Localy <code>http://192.168.4.1</code> )</span></li>
-    </ol>
-    <div class="card">
-      <strong>Prefer not to build it?</strong>
-      <p style="color:var(--muted);margin:6px 0 10px;font-size:.92em">A pre-built unit is available if you'd rather skip the soldering.</p>
-      <a class="btn ghost" href="#order">See pre-built option →</a>
-    </div>
-  </div>
-</section>
 
 <section>
   <div class="wrap">
@@ -208,13 +236,55 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
   </div>
 </section>
 
-<section id="order">
+<section id="flash">
+  <div class="wrap">
+    <span class="tag">Firmware installation</span>
+    <h2>Flash the firmware from your browser</h2>
+    <p>Already have your VCDT-C3 or another supported board wired up? Select the matching board, connect it over USB, and flash the corresponding firmware. VCDT-C3 uses the same firmware files as ESP32-C3. Use desktop Chrome or Edge.</p>
+    <div class="card">
+      <div class="flash-box">
+        <select id="boardSelect">
+          <option value="vcdt-c3" selected>VCDT-C3 (recommended)</option>
+          <option value="vcdt-c3" selected>VCDT-C3 (recommended)</option>
+          <option value="c3">ESP32-C3</option>
+          <option value="wroom32">ESP32 WROOM-32</option>
+        </select>
+        <button class="btn primary" id="flashBtn" type="button">Connect &amp; Flash</button>
+      </div>
+      <div id="flashStatus">Status: VCDT-C3 is selected by default. Connect your board, then click Connect &amp; Flash.</div>
+    </div>
+    <p>Once flashed, join Wi-Fi <code>VCD-Tool</code> (password <code>123456789</code>) and open <code>http://192.168.4.1</code>.</p>
+  </div>
+</section>
+
+<section id="diy">
+  <div class="wrap">
+    <span class="tag">DIY</span>
+    <h2>Don't have the hardware yet? Build it yourself</h2>
+    <p>For a DIY build, you will need a supported ESP32 board and a compatible CAN transceiver.</p>
+    <ol class="step-list">
+      <li><span><strong>Prepare the components.</strong> Use a supported ESP32 board and a compatible CAN transceiver.</span></li>
+      <li><span><strong>Connect the CAN interface.</strong> Wire the transceiver to the ESP32 and connect CAN-H, CAN-L and the required power connections carefully.</span></li>
+      <li><span><strong>Flash the firmware.</strong> Use the browser flasher above — no Arduino IDE needed.</span></li>
+      <li><span><strong>Power on &amp; connect.</strong> Join the <code>VCD-Tool</code> Wi-Fi hotspot ( passward <code>123456789</code> ) and open the dashboard. ( Localy <code>http://192.168.4.1</code> )</span></li>
+    </ol>
+    <div class="card">
+      <strong>Prefer not to build it?</strong>
+      <p style="color:var(--muted);margin:6px 0 10px;font-size:.92em">A pre-built unit is available if you'd rather skip the soldering.</p>
+      <a class="btn ghost" href="/get/">See pre-built option →</a>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="order" style="display:none">
   <div class="wrap">
     <span class="tag" style="opacity:.7">Also available</span>
     <h2 style="font-size:1.15em">Prefer a pre-built unit?</h2>
     <p style="color:var(--muted);font-size:.92em">For those who'd rather not build it themselves — a ready-to-use unit, shipped to you.</p>
     <div class="card">
-      <img class="order-product-image" src="images/vcdt-c3-product.png" alt="VCD Tool pre-built unit" loading="lazy" decoding="async">
+      <img class="order-product-image" src="images/vcdt-c3-product.webp" alt="VCD Tool pre-built unit" loading="lazy" decoding="async">
       <p class="order-product-caption">VCD Tool pre-built unit</p>
       <div class="price" style="font-size:1.2em">₹850/- <span>Including free shipping</span></div>
       <form id="orderForm">
@@ -267,20 +337,49 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
   </div>
 </section>
 
-<section id="docs">
+
+<section id="faq">
   <div class="wrap">
-    <h2>Documentation</h2>
-    <ul class="steps">
-      <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/HARDWARE_AND_SETUP.md" target="_blank">Hardware &amp; Setup</a> — parts list, wiring, flashing</li>
-      <li><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/blob/main/docs/VALUES_REFERENCE.md" target="_blank">Values Reference</a> — every dashboard label explained</li>
-    </ul>
-  </div>
-</section>
+    <span class="tag">Help &amp; support</span><h2>Frequently Asked Questions</h2>
+    <div class="faq-list"><details class="card"><summary>What does VCD Tool do?</summary><p>VCD Tool is an onboard CAN decoder. It listens to the communication on your scooter’s CAN bus and converts supported vehicle data into easy-to-understand information on a dashboard.</p>
+</details>
+<details class="card"><summary>Does VCD Tool send commands to my scooter?</summary><p>No. VCD Tool does not send commands to your scooter. It is designed as a CAN data reader. Its normal monitoring function listens to vehicle communication and displays decoded information.</p>
+</details>
+<details class="card"><summary>How does this tool connect to my vehicle?</summary><p>The device connects to your vehicle’s CAN-bus connector. On Ather 450 series and Rizta scooters, this connector is located under the boot area. Remove the small black cover to access it. The connector has two CAN wires, commonly yellow and green. Identify CAN-H and CAN-L correctly before connecting.</p>
+<figure class="vehicle-connector-guide"><img src="/images/vehicle-can-connector-location.webp" alt="Examples showing the CAN connector location under the boot area on Ather 450 series and Rizta scooters" loading="lazy" decoding="async"><figcaption>On Ather 450 series and Rizta scooters, look under the boot area. Remove the small black cover to access the connector.</figcaption></figure>
+</details>
+<details class="card"><summary>How do I know whether my vehicle is connected and sending data?</summary><p>Connect the device to the correct CAN-H and CAN-L wires, power it through USB-C, and turn the vehicle key on. The red light indicates that the device is powered; it does not by itself confirm CAN reception. If data is not received, check the wiring and, where appropriate, interchange CAN-H and CAN-L. A flashing blue light indicates that the device is successfully receiving CAN data. You can also confirm incoming data on the dashboard.</p>
+</details>
+<details class="card"><summary>How do I connect my phone or PC to VCD Tool?</summary><p>After powering on the device and confirming CAN data reception, open your phone or PC Wi-Fi settings. Find the network VCD-Tool and connect using password 123456789. Then open the VCD Tool app or visit http://192.168.4.1 in your browser.</p>
+</details>
+<details class="card"><summary>Can it damage my scooter or affect the warranty?</summary><p>VCD Tool is designed to read CAN data passively and does not write commands to the vehicle. However, under Ather’s policy, connecting any third-party device to the vehicle may affect or void the warranty. Use it at your own discretion and check the applicable warranty terms.</p>
+</details>
+<details class="card"><summary>Which information can I see?</summary><p>The dashboard can show supported vehicle, battery/BMS, motor, charger and sensor information. The exact values available depend on the vehicle model, firmware version and CAN messages being broadcast.</p>
+</details>
+<details class="card"><summary>Do I need an internet connection?</summary><p>No. The VCD Tool dashboard is accessed locally over the device’s Wi-Fi connection. Internet access is not required for the basic local dashboard connection.</p>
+</details>
+<details class="card"><summary>Do I need a computer to use it?</summary><p>Not necessarily. After the correct firmware is installed, you can power the device and connect a phone or PC to its Wi-Fi network to open the dashboard using the app or a browser. A computer may be needed for initial USB firmware flashing, depending on your setup.</p>
+</details>
+<details class="card"><summary>Is the Android APK different from the web dashboard?</summary><p>The Android app provides an app-style way to open the VCD Tool dashboard. The dashboard data and functions depend on the firmware running on the device. You can also access the dashboard through a browser on a connected phone or PC.</p>
+</details>
+<details class="card"><summary>Does VCD Tool upload my vehicle data to a cloud server?</summary><p>No. VCD Tool decodes the vehicle data it receives and displays the information locally on your connected device. It does not upload your vehicle data to a cloud server as part of normal dashboard operation.</p>
+</details>
+<details class="card"><summary>Can I update or reflash the firmware later?</summary><p>Yes. Use the firmware flashing instructions on this website and select the correct firmware option for your board. VCDT-C3 uses the ESP32-C3 firmware. Never flash a firmware image intended for a different hardware type.</p>
+</details>
+<details class="card"><summary>Which scooter models are supported?</summary><p>VCD Tool has been tested on the Ather 450X, 450S, Rizta Z and Rizta S. Support for future models depends on their CAN data and firmware compatibility.</p>
+</details>
+<details class="card"><summary>Can VCD Tool diagnose every fault?</summary><p>No. VCD Tool displays the CAN information it supports and receives. It should not be treated as a complete replacement for manufacturer diagnostic equipment or a professional inspection.</p>
+</details>
+<details class="card"><summary>Can I leave the device connected all the time?</summary><p>Yes, you can leave the device connected, but our recommendation is to connect it when you want to check the readings and disconnect it when you have finished.</p>
+</details>
+<details class="card"><summary>What if some readings are blank or unavailable?</summary><p>Not every vehicle broadcasts every value in every condition. Check the device connection, CAN wiring, firmware compatibility and whether the relevant CAN messages are available.</p>
+</details></div>
+  </section>
 
 <footer>
   <div class="wrap">
-    <p>Not affiliated with, endorsed by, or sponsored by Ather Energy Limited. Released under Apache-2.0.</p>
-    <p><a href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool" target="_blank">github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool</a></p>
+    <p>VCD Tool is an independent vehicle data monitoring project. Not affiliated with, endorsed by, or sponsored by Ather Energy Limited.</p>
+    
   </div>
 </footer>
 
@@ -315,15 +414,17 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
 <script type="module">
   const statusEl = document.getElementById('flashStatus');
   const boardSelect = document.getElementById('boardSelect');
-  const BOARDS = {
-    c3: {
+  const C3_FIRMWARE = {
       files: [
         { name: 'fw/C3_bootloader.bin', address: 0x0 },
         { name: 'fw/C3_partitions.bin', address: 0x8000 },
         { name: 'fw/C3_boot_app0.bin', address: 0xe000 },
         { name: 'fw/C3_firmware.bin', address: 0x10000 }
       ]
-    },
+    };
+  const BOARDS = {
+    'vcdt-c3': C3_FIRMWARE,
+    c3: C3_FIRMWARE,
     wroom32: {
       files: [
         { name: 'fw/WROOM32_bootloader.bin', address: 0x1000 },
@@ -371,8 +472,10 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
         }
       });
       statusEl.textContent = 'Status: done! Power-cycle the board, then join Wi-Fi VCD-Tool.';
+      window.vcdTrack('vcd_firmware_flash_success',{board:boardSelect.value});
     } catch (err) {
       statusEl.textContent = 'Status: ' + (err && err.message ? err.message : 'flash failed.');
+      window.vcdTrack('vcd_firmware_flash_error',{board:boardSelect.value,error_message:(err && err.message ? err.message : 'flash failed').slice(0,180)});
     }
   });
 
@@ -481,6 +584,45 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
     script.src = ORDER_LOG_API_URL + '?' + query.toString();
     document.head.appendChild(script);
   }
+</script>
+
+
+<script>
+(function(){
+  if (window.__vcdAnalyticsBound) return; window.__vcdAnalyticsBound=true;
+  var track=window.vcdTrack||function(){};
+  track('vcd_page_view',{page_location:location.href.split('?')[0]});
+  // Section visibility: one event per section per page view.
+  if ('IntersectionObserver' in window) {
+    var seen=new Set();
+    var sections=document.querySelectorAll('main section[id], body > section[id], section[id]');
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting&&!seen.has(entry.target.id)){seen.add(entry.target.id);track('vcd_section_view',{section_id:entry.target.id,section_name:(entry.target.querySelector('h1,h2,h3')||{}).textContent?.trim().slice(0,100)||entry.target.id});}});},{threshold:0.35});
+    sections.forEach(function(s){io.observe(s);});
+  }
+  var scrollMarks=[25,50,75,90], fired=[];
+  window.addEventListener('scroll',function(){var doc=document.documentElement, max=doc.scrollHeight-window.innerHeight;if(max<=0)return;var pct=Math.round(window.scrollY/max*100);scrollMarks.forEach(function(mark){if(pct>=mark&&fired.indexOf(mark)<0){fired.push(mark);track('vcd_scroll_depth',{percent:mark});}});},{passive:true});
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('a,button,[role="button"]'); if(!el)return;
+    var href=el.getAttribute('href')||'', label=(el.innerText||el.getAttribute('aria-label')||el.title||'').trim().slice(0,100), id=el.id||'';
+    if(href.toLowerCase().includes('.apk')) track('vcd_apk_download_click',{link_url:el.href,link_text:label,platform:'android'});
+    else if(/coming soon/i.test(label)||el.dataset.platform==='ios') track('vcd_ios_app_interest',{link_text:label});
+    else if(href.startsWith('/get/')) track('vcd_get_device_click',{link_url:el.href,link_text:label});
+    else if(href.startsWith('/status/')) track('vcd_order_status_click',{link_url:el.href});
+    else if(href.startsWith('http')&&!href.startsWith(location.origin)) track('vcd_outbound_click',{link_url:el.href,link_text:label});
+    else if(href.startsWith('#')) track('vcd_section_navigation',{section_id:href.slice(1),link_text:label});
+    if(href.startsWith('https://wa.me/')) track('vcd_whatsapp_click',{link_text:label,link_domain:'wa.me'});
+    if(id==='openTrackingModal') track('vcd_shipment_history_view',{action:'open'});
+    if(id==='trackBtn') track('vcd_tracking_lookup_start',{method:'button'});
+    if(id==='flashBtn') track('vcd_firmware_flash_start',{board:document.getElementById('boardSelect')?.value||'unknown'});
+    if(id==='carPrev'||id==='carNext'||el.closest('.product-gallery')) track('vcd_product_gallery_interaction',{control:id||'image'});
+  },true);
+  document.querySelectorAll('.faq-list details').forEach(function(d,i){d.addEventListener('toggle',function(){if(d.open)track('vcd_faq_open',{faq_index:i+1,faq_question:(d.querySelector('summary')?.textContent||'').trim().slice(0,150)});});});
+  var board=document.getElementById('boardSelect'); if(board)board.addEventListener('change',function(){track('vcd_firmware_board_select',{board:board.value});});
+  var form=document.getElementById('orderForm'); if(form){form.addEventListener('submit',function(){track('vcd_order_form_submit',{quantity:document.getElementById('oQty')?.value||'1',form_location:location.pathname});});}
+  var copy=document.getElementById('copyTrackingLink'); if(copy)copy.addEventListener('click',function(){track('vcd_tracking_link_copy');});
+  var trackInput=document.getElementById('trackId'); if(trackInput){trackInput.addEventListener('keydown',function(e){if(e.key==='Enter')track('vcd_tracking_lookup_start',{method:'enter'});});}
+  // Firmware outcome hooks are also emitted by the flasher code.
+})();
 </script>
 </body>
 </html>
