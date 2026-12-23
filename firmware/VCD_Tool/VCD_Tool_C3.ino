@@ -84,7 +84,7 @@ const uint32_t CAN_DEGRADED_TIMEOUT_MS = 1200;
 inline const char* driveModeName(int v){
   switch(v){
     case 1: return "SPORTS";
-    case 2: return "DRIVE";
+    case 2: return "RIDE";
     case 3: return "ECO";
     case 6: return "WARP";
     case 8: return "S. ECO";
