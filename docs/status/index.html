@@ -97,8 +97,24 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
 .cancelled-banner{display:none;margin-top:20px;padding:16px;border-radius:10px;background:color-mix(in srgb, #c0392b 12%, var(--surface));border:1px solid color-mix(in srgb, #c0392b 35%, var(--border));color:#c0392b;font-weight:600;text-align:center}
 footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
 </style>
+<script>
+window.dataLayer = window.dataLayer || [];
+(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KMQ6KF3L');
+(function(){
+  var key='vcd_event_sequence_v1', seq=0;
+  try { seq=parseInt(sessionStorage.getItem(key)||'0',10)||0; } catch(e) {}
+  window.vcdTrack=function(eventName, params){
+    seq += 1; try { sessionStorage.setItem(key,String(seq)); } catch(e) {}
+    var payload=Object.assign({event:eventName,event_category:'vcd_tool',event_sequence:seq,page_path:location.pathname,page_title:document.title,site_session_sequence:seq,device_type:(/Mobi|Android/i.test(navigator.userAgent)?'mobile':'desktop')},params||{});
+    // Never send customer-entered or order-identifying data to analytics.
+    ['name','full_name','phone','email','address','pincode','order_id','transaction_no','device_id'].forEach(function(k){delete payload[k];});
+    window.dataLayer.push(payload);
+  };
+})();
+</script>
 </head>
 <body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KMQ6KF3L" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
 <header class="top">
   <div class="wrap">
@@ -235,6 +251,7 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       const data = await fetchTrackingRecord(id);
       if (!data || data.ok === false) throw new Error(data && data.error || 'Tracking service error');
       if (!data.found) {
+        window.vcdTrack && window.vcdTrack('vcd_tracking_lookup_result',{result:'not_found'});
         if (!silent) {
           resultEl.style.display = 'none';
           msgEl.textContent = 'No order found with that ID. Double-check it and try again.';
@@ -244,8 +261,10 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
       if (trackIdInput.value.trim().toUpperCase() !== id) return;
       msgEl.textContent = '';
       render(data);
+      window.vcdTrack && window.vcdTrack('vcd_tracking_lookup_result',{result:'found',status_category:'order_record_found'});
       startAutoRefresh();
     } catch (err) {
+      window.vcdTrack && window.vcdTrack('vcd_tracking_lookup_error',{error_type:'request_failed'});
       if (!silent) msgEl.textContent = 'Could not reach the tracking service right now. ' + (err && err.message ? err.message : 'Try again shortly.');
     } finally {
       if (!silent) {
@@ -437,6 +456,43 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.85em}
   document.getElementById('closeTrackingModal').addEventListener('click', closeTrackingModal);
   trackingModal.addEventListener('click', (event) => { if (event.target === trackingModal) closeTrackingModal(); });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && trackingModal.classList.contains('open')) closeTrackingModal(); });
+</script>
+<script>
+(function(){
+  if (window.__vcdAnalyticsBound) return; window.__vcdAnalyticsBound=true;
+  var track=window.vcdTrack||function(){};
+  track('vcd_page_view',{page_location:location.href.split('?')[0]});
+  // Section visibility: one event per section per page view.
+  if ('IntersectionObserver' in window) {
+    var seen=new Set();
+    var sections=document.querySelectorAll('main section[id], body > section[id], section[id]');
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting&&!seen.has(entry.target.id)){seen.add(entry.target.id);track('vcd_section_view',{section_id:entry.target.id,section_name:(entry.target.querySelector('h1,h2,h3')||{}).textContent?.trim().slice(0,100)||entry.target.id});}});},{threshold:0.35});
+    sections.forEach(function(s){io.observe(s);});
+  }
+  var scrollMarks=[25,50,75,90], fired=[];
+  window.addEventListener('scroll',function(){var doc=document.documentElement, max=doc.scrollHeight-window.innerHeight;if(max<=0)return;var pct=Math.round(window.scrollY/max*100);scrollMarks.forEach(function(mark){if(pct>=mark&&fired.indexOf(mark)<0){fired.push(mark);track('vcd_scroll_depth',{percent:mark});}});},{passive:true});
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('a,button,[role="button"]'); if(!el)return;
+    var href=el.getAttribute('href')||'', label=(el.innerText||el.getAttribute('aria-label')||el.title||'').trim().slice(0,100), id=el.id||'';
+    if(href.toLowerCase().includes('.apk')) track('vcd_apk_download_click',{link_url:el.href,link_text:label,platform:'android'});
+    else if(/coming soon/i.test(label)||el.dataset.platform==='ios') track('vcd_ios_app_interest',{link_text:label});
+    else if(href.startsWith('/get/')) track('vcd_get_device_click',{link_url:el.href,link_text:label});
+    else if(href.startsWith('/status/')) track('vcd_order_status_click',{link_url:el.href});
+    else if(href.startsWith('http')&&!href.startsWith(location.origin)) track('vcd_outbound_click',{link_url:el.href,link_text:label});
+    else if(href.startsWith('#')) track('vcd_section_navigation',{section_id:href.slice(1),link_text:label});
+    if(href.startsWith('https://wa.me/')) track('vcd_whatsapp_click',{link_text:label,link_domain:'wa.me'});
+    if(id==='openTrackingModal') track('vcd_shipment_history_view',{action:'open'});
+    if(id==='trackBtn') track('vcd_tracking_lookup_start',{method:'button'});
+    if(id==='flashBtn') track('vcd_firmware_flash_start',{board:document.getElementById('boardSelect')?.value||'unknown'});
+    if(id==='carPrev'||id==='carNext'||el.closest('.product-gallery')) track('vcd_product_gallery_interaction',{control:id||'image'});
+  },true);
+  document.querySelectorAll('.faq-list details').forEach(function(d,i){d.addEventListener('toggle',function(){if(d.open)track('vcd_faq_open',{faq_index:i+1,faq_question:(d.querySelector('summary')?.textContent||'').trim().slice(0,150)});});});
+  var board=document.getElementById('boardSelect'); if(board)board.addEventListener('change',function(){track('vcd_firmware_board_select',{board:board.value});});
+  var form=document.getElementById('orderForm'); if(form){form.addEventListener('submit',function(){track('vcd_order_form_submit',{quantity:document.getElementById('oQty')?.value||'1',form_location:location.pathname});});}
+  var copy=document.getElementById('copyTrackingLink'); if(copy)copy.addEventListener('click',function(){track('vcd_tracking_link_copy');});
+  var trackInput=document.getElementById('trackId'); if(trackInput){trackInput.addEventListener('keydown',function(e){if(e.key==='Enter')track('vcd_tracking_lookup_start',{method:'enter'});});}
+  // Firmware outcome hooks are also emitted by the flasher code.
+})();
 </script>
 </body>
 </html>
