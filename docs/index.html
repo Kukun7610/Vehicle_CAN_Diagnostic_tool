@@ -30,13 +30,6 @@
 <meta name="twitter:description" content="Understand your scooter's CAN data with a local, easy-to-read dashboard.">
 <meta name="twitter:image" content="/images/vcdt-c3-product.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VCD Tool","description":"An onboard CAN data decoder and local dashboard for compatible electric scooters.","potentialAction":{"@type":"SearchAction","target":"https://vcdtool.in/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KMQ6KF3L"></script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MWGGNKCK"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <style>
 :root{
   --bg:#f7f8f6; --surface:#fff; --text:#15201c; --muted:#5b6b64; --border:#e1e6e2;
@@ -128,7 +121,7 @@ code{background:var(--code);color:var(--code-text);padding:2px 7px;border-radius
 </style>
 <script>
 window.dataLayer = window.dataLayer || [];
-(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KMQ6KF3L');
+(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MWGGNCKK');
 (function(){
   var key='vcd_event_sequence_v1', seq=0;
   try { seq=parseInt(sessionStorage.getItem(key)||'0',10)||0; } catch(e) {}
@@ -143,7 +136,7 @@ window.dataLayer = window.dataLayer || [];
 </script>
 </head>
 <body>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KMQ6KF3L" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MWGGNCKK" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
 <header class="top">
   <div class="wrap">
@@ -215,9 +208,8 @@ window.dataLayer = window.dataLayer || [];
     </div>
     <div class="card">
       <p style="margin:0 0 10px">Connect your phone to the <code>VCD-Tool</code> Wi-Fi network (password <code>123456789</code>), then open the dashboard in the Android app or your browser.</p>
-      <a class="btn primary" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/releases/download/3.0/VCD-Tool-3.5.0-code7.apk">Download Android APK</a>
+      <a class="btn primary" href="https://github.com/Kukun7610/Vehicle_CAN_Diagnostic_tool/releases/download/4.2/VCD-Tool-4.2.0-code17.apk">Download Android APK</a>
       <p style="color:var(--muted);font-size:.85em;margin-top:10px">Not on Play Store — install from this direct link. You may need to allow “install from unknown sources” in Android settings.</p>
-      <p style="margin-top:12px"><span class="badge">iOS app — Coming soon</span></p>
       <p style="margin-top:12px"><span class="badge">iOS app — Coming soon</span></p>
     </div>
   </div>
@@ -245,8 +237,7 @@ window.dataLayer = window.dataLayer || [];
     <div class="card">
       <div class="flash-box">
         <select id="boardSelect">
-          <option value="vcdt-c3" selected>VCDT-C3 (recommended)</option>
-          <option value="vcdt-c3" selected>VCDT-C3 (recommended)</option>
+          <option value="vcdt-c3" selected>VCDT-C3</option>
           <option value="c3">ESP32-C3</option>
           <option value="wroom32">ESP32 WROOM-32</option>
         </select>
