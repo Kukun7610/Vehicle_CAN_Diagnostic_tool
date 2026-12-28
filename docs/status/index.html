@@ -174,8 +174,6 @@ window.dataLayer = window.dataLayer || [];
 
       <div style="margin-top:22px">
         <div class="detail-row"><span class="label">Status</span><span class="value" id="rStatus">—</span></div>
-        <div class="detail-row" id="rAmountRow" style="display:none"><span class="label">Amount</span><span class="value" id="rAmount">—</span></div>
-        <div class="detail-row" id="rTransactionRow" style="display:none"><span class="label">Transaction No.</span><span class="value" id="rTransaction">—</span></div>
         <div class="detail-row" id="rCanBusRow" style="display:none"><span class="label">CAN-H / CAN-L</span><span class="value" id="rCanBus">—</span></div>
         <div class="detail-row"><span class="label">Last updated</span><span class="value" id="rUpdated">—</span></div>
         <div class="detail-row" id="rCarrierRow" style="display:none"><span class="label">Carrier</span><span class="value" id="rCarrier">—</span></div>
@@ -188,6 +186,9 @@ window.dataLayer = window.dataLayer || [];
       </div>
       <div id="rTrackBtnWrap" style="display:none;margin-top:16px">
         <button class="btn primary" id="openTrackingModal" type="button" style="width:100%">Track Shipment · View Latest Status</button>
+      </div>
+      <div id="rInvoiceBtnWrap" style="display:none;margin-top:10px">
+        <button class="btn ghost" id="downloadInvoiceBtn" type="button" style="width:100%">⬇ Download Invoice (PDF)</button>
       </div>
     </div>
   </div>
@@ -336,8 +337,6 @@ window.dataLayer = window.dataLayer || [];
     const deviceId = String(data.deviceId || '').trim();
     document.getElementById('rVariant').textContent = deviceId ? 'VCDT-C3 · ' + deviceId : 'VCDT-C3';
     document.getElementById('rStatus').textContent = data.status || '—';
-    setOptionalDetail('rAmountRow', 'rAmount', data.amount);
-    setOptionalDetail('rTransactionRow', 'rTransaction', data.transactionNo);
     setOptionalDetail('rCanBusRow', 'rCanBus', data.canBus);
     document.getElementById('rUpdated').textContent = formatIndianTimestamp(data.lastUpdated) || '—';
 
@@ -383,6 +382,16 @@ window.dataLayer = window.dataLayer || [];
     }
 
     renderIndiaTracking(data.indiaTracking || null, data.trackingNumber || '');
+
+    const invoiceWrap = document.getElementById('rInvoiceBtnWrap');
+    const paymentConfirmed = !!(String(data.amount || '').trim() && String(data.transactionNo || '').trim());
+    invoiceWrap.style.display = paymentConfirmed ? 'block' : 'none';
+    window.__vcdInvoiceData = paymentConfirmed ? data : null;
+    if (paymentConfirmed && window.__vcdInvoiceShownFor !== data.orderId) {
+      window.__vcdInvoiceShownFor = data.orderId;
+      window.vcdTrack && window.vcdTrack('vcd_invoice_button_shown', {order_id: data.orderId});
+    }
+
     resultEl.style.display = 'block';
   }
 
@@ -542,6 +551,154 @@ window.dataLayer = window.dataLayer || [];
 
   // Keep ScrollTrigger in sync if content height changes (images/videos loading late)
   window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
+})();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  var btn = document.getElementById('downloadInvoiceBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var d = window.__vcdInvoiceData;
+    if (!d) return;
+    try {
+      generateInvoicePdf(d);
+      window.vcdTrack && window.vcdTrack('vcd_invoice_download', {order_id: d.orderId});
+    } catch (err) {
+      alert('Could not generate the invoice. Please try again or contact us with your Order ID.');
+      window.vcdTrack && window.vcdTrack('vcd_invoice_download_error', {order_id: d.orderId, error_message: String(err && err.message || err).slice(0,150)});
+    }
+  });
+
+  function generateInvoicePdf(d) {
+    if (typeof window.jspdf === 'undefined') { alert('Could not load the PDF generator. Please check your connection and try again.'); return; }
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    var pageWidth = doc.internal.pageSize.getWidth();
+    var margin = 40;
+    var y = 50;
+
+    // Brand block: heading + low-key italic tagline only (URL moved to footer).
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
+    doc.setTextColor(0);
+    doc.text('VCD Tool', margin, y);
+    y += 14;
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(140);
+    doc.text('Vehicle CAN Diagnostic Tool', margin, y);
+    doc.setTextColor(0);
+
+    // Clear gap, then the registered legal seller details (from sheet U2:X2),
+    // set apart from the brand line above so they read as a distinct block.
+    y += 22;
+    if (d.sellerName) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
+      doc.text(d.sellerName, margin, y);
+      y += 15;
+    }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    if (d.sellerAddress) {
+      doc.splitTextToSize(d.sellerAddress, 260).forEach(function(line){ doc.text(line, margin, y); y += 14; });
+    }
+    var sellerContact = [d.sellerEmail, d.sellerPhone].filter(Boolean).join('   ·   ');
+    if (sellerContact) { doc.text(sellerContact, margin, y); y += 14; }
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+    doc.text('INVOICE', pageWidth - margin, 50, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    doc.text('Invoice No: INV-' + d.orderId, pageWidth - margin, 68, { align: 'right' });
+    doc.text('Order ID: ' + d.orderId, pageWidth - margin, 82, { align: 'right' });
+    doc.text('Date: ' + (d.lastUpdated || new Date().toLocaleDateString('en-IN')), pageWidth - margin, 96, { align: 'right' });
+
+    // The separator now sits below whichever column (left header block or
+    // right invoice-meta block) actually ends up taller, so nothing overlaps.
+    y = Math.max(y, 96) + 20;
+    doc.setDrawColor(200); doc.line(margin, y, pageWidth - margin, y);
+    y += 24;
+
+    var leftX = margin, rightX = pageWidth / 2 + 10;
+    var colWidth = pageWidth / 2 - margin - 20;
+    var yLeft = y, yRight = y;
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.text('Bill To', leftX, yLeft);
+    doc.text('Ship To', rightX, yRight);
+    yLeft += 16; yRight += 16;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+
+    function drawAddressBlock(x, yStart) {
+      var yy = yStart;
+      doc.text(d.name || '-', x, yy); yy += 14;
+      doc.splitTextToSize(d.address || '', colWidth).forEach(function(line){ doc.text(line, x, yy); yy += 14; });
+      var cityLine = [d.city, d.district].filter(Boolean).join(', ');
+      if (cityLine) { doc.text(cityLine, x, yy); yy += 14; }
+      var stateLine = (d.state || '') + (d.pincode ? ' - ' + d.pincode : '');
+      if (stateLine.trim()) { doc.text(stateLine, x, yy); yy += 14; }
+      if (d.phone) { doc.text('Phone: ' + d.phone, x, yy); yy += 14; }
+      return yy;
+    }
+    yLeft = drawAddressBlock(leftX, yLeft);
+    yRight = drawAddressBlock(rightX, yRight);
+    y = Math.max(yLeft, yRight) + 16;
+    var colNo = margin, colDesc = margin + 30,
+        colQty = pageWidth - margin - 170, colUnit = pageWidth - margin - 110, colAmt = pageWidth - margin - 10;
+
+    doc.setFillColor(240, 240, 240);
+    doc.rect(margin, y, pageWidth - margin * 2, 20, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+    doc.text('#', colNo + 4, y + 14);
+    doc.text('Description', colDesc, y + 14);
+    doc.text('Qty', colQty, y + 14, { align: 'right' });
+    doc.text('Unit Price', colUnit, y + 14, { align: 'right' });
+    doc.text('Amount', colAmt, y + 14, { align: 'right' });
+    y += 36;
+
+    var qty = Number(d.quantity) || 1;
+    var amount = parseFloat(String(d.amount).replace(/[^\d.]/g, '')) || 0;
+    var unitPrice = qty ? (amount / qty) : amount;
+
+    var lineItems = [
+      {
+        desc: 'VCDT-C3 Onboard CAN Diagnostic Device' + (d.deviceId ? (' (' + d.deviceId + ')') : ''),
+        qty: qty, unitPrice: unitPrice, amount: amount
+      },
+      {
+        desc: 'VCD-Tool Android APK Subscription',
+        qty: 1, unitPrice: 0, amount: 0, note: 'Free'
+      }
+    ];
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    lineItems.forEach(function(item, idx){
+      doc.text(String(idx + 1), colNo + 4, y);
+      doc.text(item.desc, colDesc, y);
+      doc.text(String(item.qty), colQty, y, { align: 'right' });
+      doc.text(item.note || ('Rs. ' + item.unitPrice.toFixed(2)), colUnit, y, { align: 'right' });
+      doc.text(item.note || ('Rs. ' + item.amount.toFixed(2)), colAmt, y, { align: 'right' });
+      y += 18;
+    });
+    y += 6;
+    doc.setDrawColor(220); doc.line(margin, y, pageWidth - margin, y);
+    y += 24;
+
+    var grandTotal = lineItems.reduce(function(sum, item){ return sum + item.amount; }, 0);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
+    doc.text('Total Paid:', colUnit, y, { align: 'right' });
+    doc.text('Rs. ' + grandTotal.toFixed(2), colAmt, y, { align: 'right' });
+    y += 28;
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    doc.text('Payment Status: Paid', margin, y); y += 14;
+    doc.text('Transaction Reference: ' + (d.transactionNo || '-'), margin, y); y += 14;
+    doc.text('CAN-H / CAN-L: ' + (d.canBus || '-'), margin, y); y += 28;
+
+    doc.setFontSize(8); doc.setTextColor(120);
+    doc.text('This is a system-generated invoice and does not require a signature.', margin, y); y += 12;
+    doc.text('Thank you for your purchase from VCD Tool.', margin, y); y += 12;
+    doc.text('Ordered from VCD Tool website — vcdtool.is-a.software', margin, y);
+
+    doc.save('VCD-Invoice-' + d.orderId + '.pdf');
+  }
 })();
 </script>
 
